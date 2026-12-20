@@ -4,7 +4,10 @@
 // Friends connect to the host directly through PeerJS. Loaded only on
 // hosts without the room server; window.Peer must be present.
 (()=>{
-if(!window.Peer)return
+if(!window.Peer){
+ window.skoodleRooms=async()=>{throw Object.assign(new Error('Multiplayer did not load. Refresh the page and try again.'),{known:true})}
+ return
+}
 const templates=['Blank','Island','T-shirt','Planet']
 const drawTools=['brush','eraser','fill','undo','redo','clear']
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
@@ -127,7 +130,10 @@ function openPeer(id){
  })
 }
 async function startHosting(r){
- if(r.peer)return r.peer
+ if(r.peer&&!r.peer.destroyed){
+  if(r.peer.disconnected)try{r.peer.reconnect()}catch{}
+  return r.peer
+ }
  if(r.opening)return r.opening
  r.opening=openPeer(prefix+r.code.toLowerCase()).then(p=>{
   r.peer=p
@@ -153,8 +159,13 @@ async function startHosting(r){
 let guest=null
 const links={}
 async function guestPeer(){
- if(guest&&!guest.destroyed)return guest
- guest=openPeer().catch(e=>{guest=null;throw e})
+ if(guest&&!guest.destroyed){
+  if(guest.disconnected)try{guest.reconnect()}catch{}
+  return guest
+ }
+ // Generate the guest ID locally, just like the host. Avoid an extra
+ // network request to allocate an ID before signaling can start.
+ guest=openPeer('skoodle-guest-'+crypto.randomUUID()).catch(e=>{guest=null;throw e})
  guest=await guest
  guest.on('error',e=>{
   console.warn('Skoodle guest',e.type||e)
@@ -193,7 +204,7 @@ async function ask(code,body){
  const l=await link(code)
  return new Promise((resolve,reject)=>{
   const rid=++l.rid
-  const timer=setTimeout(()=>{l.pending.delete(rid);reject(new Error('timeout'))},12000)
+  const timer=setTimeout(()=>{l.fail(new Error('timeout'));try{l.conn.close()}catch{}},12000)
   l.pending.set(rid,{resolve:v=>{clearTimeout(timer);resolve(v)},reject:e=>{clearTimeout(timer);reject(e)}})
   try{l.conn.send({rid,body})}catch(e){l.pending.delete(rid);clearTimeout(timer);reject(e)}
  })
@@ -227,7 +238,9 @@ window.skoodleRooms=async input=>{
  if(mine&&mine.players[0]?.secret===String(body.secret).toLowerCase()){
   // This browser is the host: keep the room open for friends and answer locally.
   try{await startHosting(mine)}catch(e){
-   if(e?.type!=='unavailable-id'&&body.action==='join')fail('Couldn\u2019t open the room. Check your internet.',503)
+   // A second tab must never write a stale local copy over the live host.
+   if(e?.type==='unavailable-id')return ask(code,{...body,code})
+   fail('Couldn’t reconnect to this room. Try again.',503)
   }
   return handle(mine,{...body,code})
  }
