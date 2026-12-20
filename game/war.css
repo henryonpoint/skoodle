@@ -1,0 +1,31 @@
+body:not(.warring) #warZone{display:none}
+body.warring #shop,body.warring #gallery{display:none}
+#warZone{max-width:1120px;margin:0 auto;padding:0 2vw 20px}
+#warTop{display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;margin-bottom:8px}
+#warLog{min-height:84px;max-width:340px;background:var(--paper);border:2px solid var(--line);border-radius:6px 9px 5px 8px;box-shadow:2px 3px var(--line);padding:6px 10px;font-size:14px;line-height:1.35}
+#warLog div:last-child{color:var(--blue)}
+#warClock{font:44px/1 Sketch;font-variant-numeric:tabular-nums;padding:2px 18px;background:linear-gradient(176deg,transparent 40%,#ffda64 41% 90%,transparent 91%)}
+#warClock.urgent{color:#bd2525}
+#warBars{display:flex;gap:8px;margin:6px 0 10px}
+#warBars span{flex:1;display:flex;justify-content:space-between;gap:6px;align-items:center;font-size:15px;padding:3px 8px;border:2px solid var(--line);border-radius:5px 8px 4px 7px;background:linear-gradient(90deg,var(--c) var(--w),var(--paper) var(--w));color:var(--line);transition:background .3s}
+#warBars b{background:var(--paper);padding:0 5px;border-radius:4px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#warField{border:3px solid var(--line);border-radius:14px 18px 12px 16px;box-shadow:3px 4px var(--line);background:#cfe9ff;overflow:hidden}
+#warCanvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:none;cursor:crosshair;background:radial-gradient(ellipse 48% 48% at 50% 50%,#fffefa 88%,#fff3d1 96%,#cfe9ff 100%)}
+#warPad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:15px}
+#warShoot{background:#8a4fd8;color:#fff;font:26px Sketch;padding:0 34px;box-shadow:2px 3px var(--line)}
+.warArt{width:150px;height:126px;margin:4px auto;background:url(world.png) 86% 43% / 356% auto no-repeat;mix-blend-mode:multiply}
+.warGear{font-size:16px;background:linear-gradient(transparent 55%,#d9c2ff 55%);display:inline-block;padding:0 4px}
+#warTimes{display:flex;justify-content:center;gap:12px;margin-top:18px}
+#warTimes button{flex:1;min-height:44px;font-size:16px;background:var(--paper);border:1.5px solid #191919;border-radius:7px 5px 9px 6px;box-shadow:1px 2px}
+#warTimes button[aria-pressed=true]{background:#ffdc63;box-shadow:2px 3px}
+#warPrize{font-size:16px}
+@media(max-width:640px){
+#warTop{grid-template-columns:1fr auto}
+#warLog{font-size:12px;min-height:0}
+#warClock{font-size:32px}
+#warBars{flex-wrap:wrap}
+#warBars span{flex:1 1 45%;font-size:13px}
+#warPad span{font-size:13px}
+.warring #home span{display:none}
+}
+.warring header .s-title,.warring header .s-save{display:none}

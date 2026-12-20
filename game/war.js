@@ -1,0 +1,252 @@
+// War: run across the island to paint its tiles your colour. Walking over
+// someone else's tile takes it back. A paintball gun from the Shop paints a
+// splat of tiles from a distance. Most tiles when the clock runs out wins.
+(()=>{
+const W=1000,H=640,R=17,DX=R*2,DY=R*1.732,X0=40,Y0=34
+const colors=['#2652ed','#e8622a','#8a4fd8','#139a72']
+const names=['You','cat-boy!','fire-water2','Player_86342']
+const prizes={60:25,120:50}
+const format=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
+let seconds=60,game=null,raf=0
+const home=$('home').onclick
+
+const stage=document.createElement('main')
+stage.id='warZone';stage.hidden=true
+stage.innerHTML=`<div id="warTop"><div id="warLog" aria-live="polite"></div><strong id="warClock"></strong></div>
+<div id="warBars" aria-label="Tiles owned"></div>
+<div id="warField"><canvas id="warCanvas" width="${W}" height="${H}" aria-label="War island. Use the arrow keys or WASD, or hold the screen where you want to run."></canvas></div>
+<div id="warPad"><span>Arrow keys or WASD to run. On a phone, hold where you want to go.</span><button class="pill" id="warShoot" hidden>Shoot</button></div>`
+$('world').after(stage)
+const canvas=$('warCanvas'),ctx=canvas.getContext('2d')
+
+// ---------- the island ----------
+function island(){
+ const tiles=[],grid=[]
+ const seed=Math.random()*6
+ for(let r=0;Y0+r*DY<H-R;r++){
+  grid[r]=[]
+  for(let c=0;X0+c*DX+(r%2)*R<W-R;c++){
+   const x=X0+c*DX+(r%2)*R,y=Y0+r*DY
+   const a=Math.atan2(y-H/2,x-W/2)
+   const edge=1+.08*Math.sin(3*a+seed)+.05*Math.sin(5*a-seed*2)
+   const inside=((x-W/2)/432)**2+((y-H/2)/272)**2<edge*edge
+   if(!inside){grid[r][c]=null;continue}
+   const t={x,y,r,c,owner:-1,wob:Math.random()*6.28}
+   grid[r][c]=t;tiles.push(t)
+  }
+ }
+ return {tiles,grid}
+}
+function tileAt(x,y){
+ const r0=Math.round((y-Y0)/DY);let best=null,bd=R*R*1.6
+ for(let r=r0-1;r<=r0+1;r++){
+  const row=game.grid[r];if(!row)continue
+  const c0=Math.round((x-X0-(r%2)*R)/DX)
+  for(let c=c0-1;c<=c0+1;c++){const t=row[c];if(!t)continue;const d=(t.x-x)**2+(t.y-y)**2;if(d<bd){bd=d;best=t}}
+ }
+ return best
+}
+function sketchLayer(tiles){
+ const layer=document.createElement('canvas');layer.width=W;layer.height=H
+ const g=layer.getContext('2d')
+ g.strokeStyle='#2a2a2e';g.lineWidth=1.6;g.lineCap='round'
+ for(const t of tiles){
+  g.beginPath()
+  for(let i=0;i<=26;i++){
+   const a=t.wob+i/24*Math.PI*2,rr=R-2.5+Math.sin(a*2+t.wob)*.7
+   const px=t.x+Math.cos(a)*rr,py=t.y+Math.sin(a)*rr
+   i?g.lineTo(px,py):g.moveTo(px,py)
+  }
+  g.stroke()
+ }
+ return layer
+}
+
+// ---------- round ----------
+$('war').onclick=()=>{
+ const gun=wallet.owns?.('Paintball gun')
+ modal('War','<div class="warArt" aria-hidden="true"></div><p>Run across the island to paint tiles your colour. Run over other tiles to steal them back. Most tiles when time runs out wins!</p><p class="warGear">'+(gun?'Paintball gun ready. Press Space or tap Shoot.':'Get a paintball gun in the Shop to splat tiles from far away.')+'</p><div id="warTimes"><button value="60">1 min</button><button value="120">2 min</button></div><p id="warPrize"></p>',
+ gun?[['Start war',begin]]:[['Start war',begin],['Visit Shop',()=>{pop.close();$('shop').onclick()}]])
+ const pick=t=>{seconds=t;for(const b of $('warTimes').children)b.setAttribute('aria-pressed',+b.value===t);$('warPrize').textContent='First place earns '+prizes[t]+' tokens'}
+ for(const b of $('warTimes').children)b.onclick=()=>pick(+b.value)
+ pick(seconds)
+}
+function begin(){
+ pop.close();flushStudio?.()
+ const {tiles,grid}=island()
+ const spots=[[.22,.3],[.78,.3],[.22,.72],[.78,.72]]
+ game={tiles,grid,layer:sketchLayer(tiles),start:performance.now(),last:performance.now(),balls:[],splats:[],keys:new Set(),aim:null,gun:Boolean(wallet.owns?.('Paintball gun')),leader:-1}
+ game.players=names.map((name,i)=>{
+  let t=null
+  for(let k=0;!t&&k<40;k++)t=tileAt(W*spots[i][0]+(i%2?-1:1)*k*R,H*spots[i][1])
+  t??=tiles[0]
+  return {i,name,color:colors[i],x:t.x,y:t.y,fx:i%2?-1:1,fy:0,bot:i>0,target:null,think:0,step:0,score:0,cool:0}
+ })
+ document.body.className='warring'
+ $('world').hidden=true;$('studio').hidden=true;stage.hidden=false;$('home').hidden=false
+ $('warShoot').hidden=!game.gun
+ $('home').onclick=leavePrompt
+ $('warLog').innerHTML=''
+ log('hi_9 (You!) was chosen Blue')
+ game.players.slice(1).forEach(p=>log(p.name+' was chosen '+['Blue','Orange','Purple','Green'][p.i]))
+ scrollTo(0,0)
+ cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
+}
+function log(text){
+ const line=document.createElement('div');line.textContent=text
+ $('warLog').append(line)
+ while($('warLog').children.length>4)$('warLog').firstChild.remove()
+}
+function stop(){cancelAnimationFrame(raf);game=null}
+function leave(){stop();pop.close();stage.hidden=true;document.body.classList.remove('warring');$('home').onclick=home;home()}
+function leavePrompt(){
+ if(!game)return leave()
+ modal('Leave the war?','<p>Leaving ends the round without a prize.</p>',[['Keep playing',()=>pop.close()],['Leave',leave]])
+}
+
+// ---------- controls ----------
+const keymap={ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1],ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0]}
+addEventListener('keydown',e=>{
+ if(!game||pop.open)return
+ if(keymap[e.code]){game.keys.add(e.code);e.preventDefault()}
+ if(e.code==='Space'){e.preventDefault();shoot(game.players[0])}
+})
+addEventListener('keyup',e=>game?.keys.delete(e.code))
+addEventListener('blur',()=>game?.keys.clear())
+function point(e){const b=canvas.getBoundingClientRect();return {x:(e.clientX-b.left)*W/b.width,y:(e.clientY-b.top)*H/b.height}}
+canvas.addEventListener('pointerdown',e=>{if(!game)return;e.preventDefault();canvas.setPointerCapture?.(e.pointerId);game.aim=point(e)})
+canvas.addEventListener('pointermove',e=>{if(game?.aim)game.aim=point(e)})
+for(const t of ['pointerup','pointercancel'])canvas.addEventListener(t,()=>{if(game)game.aim=null})
+$('warShoot').onclick=()=>game&&shoot(game.players[0])
+
+function shoot(p){
+ if(!game||!game.gun&&!p.bot||p.cool>0)return
+ p.cool=.75
+ game.balls.push({x:p.x+p.fx*14,y:p.y+p.fy*14,dx:p.fx,dy:p.fy,left:250,owner:p.i})
+ if(!p.bot)beep('draw')
+}
+function splat(b){
+ for(const t of game.tiles)if((t.x-b.x)**2+(t.y-b.y)**2<48*48)t.owner=b.owner
+ game.splats.push({x:b.x,y:b.y,owner:b.owner,life:.5})
+ if(b.owner===0)beep()
+}
+
+// ---------- simulation ----------
+function move(p,vx,vy,dt,speed){
+ const len=Math.hypot(vx,vy);if(len<.01){p.step=0;return}
+ vx/=len;vy/=len;p.fx=vx;p.fy=vy
+ const nx=p.x+vx*speed*dt,ny=p.y+vy*speed*dt
+ if(tileAt(nx,p.y))p.x=nx
+ if(tileAt(p.x,ny))p.y=ny
+ p.step+=dt*12
+}
+function thinkBot(p,dt){
+ p.think-=dt
+ if(!p.target||p.think<=0||p.target.owner===p.i&&Math.random()<.5){
+  // Head for nearby tiles that aren't ours, preferring the leader's.
+  let best=null,score=-1e9
+  for(let k=0;k<40;k++){
+   const t=game.tiles[(Math.random()*game.tiles.length)|0]
+   if(t.owner===p.i)continue
+   const d=Math.hypot(t.x-p.x,t.y-p.y)
+   const s=-d+(t.owner===game.leader&&t.owner!==p.i?120:0)+(t.owner===-1?60:0)+Math.random()*80
+   if(s>score){score=s;best=t}
+  }
+  p.target=best;p.think=1+Math.random()*1.5
+ }
+ if(p.target)move(p,p.target.x-p.x+Math.sin(p.step)*6,p.target.y-p.y,dt,150)
+ if(game.gun&&p.i===2&&Math.random()<dt*.35)shoot(p)
+}
+function update(dt){
+ const me=game.players[0]
+ let vx=0,vy=0
+ for(const k of game.keys){vx+=keymap[k][0];vy+=keymap[k][1]}
+ if(game.aim&&Math.hypot(game.aim.x-me.x,game.aim.y-me.y)>8){vx=game.aim.x-me.x;vy=game.aim.y-me.y}
+ move(me,vx,vy,dt,175)
+ for(const p of game.players){
+  if(p.bot)thinkBot(p,dt)
+  p.cool=Math.max(0,p.cool-dt)
+  const t=tileAt(p.x,p.y)
+  if(t&&t.owner!==p.i){
+   if(t.owner===0&&p.bot&&Math.random()<.02)log(p.name+' is stealing your tiles!')
+   t.owner=p.i;if(!p.bot)beep('draw')
+  }
+ }
+ for(const b of game.balls){const step=520*dt;b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step;if(b.left<=0||!tileAt(b.x,b.y)){b.done=true;splat(b)}}
+ game.balls=game.balls.filter(b=>!b.done)
+ for(const s of game.splats)s.life-=dt
+ game.splats=game.splats.filter(s=>s.life>0)
+ for(const p of game.players)p.score=0
+ for(const t of game.tiles)if(t.owner>=0)game.players[t.owner].score++
+ const lead=[...game.players].sort((a,b)=>b.score-a.score)[0]
+ if(lead.score>0&&lead.i!==game.leader){game.leader=lead.i;log(lead.i===0?'You took the lead!':lead.name+' took the lead!')}
+}
+
+// ---------- drawing ----------
+function draw(now){
+ ctx.clearRect(0,0,W,H)
+ for(const t of game.tiles){
+  if(t.owner<0)continue
+  ctx.fillStyle=colors[t.owner];ctx.globalAlpha=.82
+  ctx.beginPath();ctx.arc(t.x,t.y,R-3,0,Math.PI*2);ctx.fill()
+ }
+ ctx.globalAlpha=1
+ ctx.drawImage(game.layer,0,0)
+ for(const s of game.splats){
+  ctx.fillStyle=colors[s.owner];ctx.globalAlpha=s.life*1.6
+  for(let k=0;k<7;k++){const a=k*.9+s.x,d=(1-s.life)*80+10;ctx.beginPath();ctx.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,5,0,7);ctx.fill()}
+ }
+ ctx.globalAlpha=1
+ for(const b of game.balls){ctx.fillStyle=colors[b.owner];ctx.strokeStyle='#171718';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.stroke()}
+ for(const p of [...game.players].sort((a,b)=>a.y-b.y))drawPlayer(p,now)
+}
+function drawPlayer(p,now){
+ const bob=Math.sin(p.step)*2
+ ctx.save();ctx.translate(p.x,p.y+bob)
+ ctx.fillStyle='rgba(23,23,24,.18)';ctx.beginPath();ctx.ellipse(0,15-bob,13,4,0,0,7);ctx.fill()
+ ctx.strokeStyle='#171718';ctx.lineWidth=2.4;ctx.lineJoin='round'
+ if(p.i===1){ctx.fillStyle='#fff';ctx.beginPath();ctx.moveTo(-12,-12);ctx.lineTo(-10,-27);ctx.lineTo(-2,-17);ctx.moveTo(12,-12);ctx.lineTo(10,-27);ctx.lineTo(2,-17);ctx.fill();ctx.stroke()}
+ ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(0,0,15,0,7);ctx.fill();ctx.stroke()
+ ctx.fillStyle='#fff';const ex=p.fx*4,ey=p.fy*3
+ for(const s of [-5,5]){ctx.beginPath();ctx.arc(s+ex,-3+ey,4.2,0,7);ctx.fill();ctx.stroke();ctx.fillStyle='#171718';ctx.beginPath();ctx.arc(s+ex*1.4,-3+ey*1.4,1.8,0,7);ctx.fill();ctx.fillStyle='#fff'}
+ if(p.i===2){ctx.fillStyle='#ffb02a';ctx.beginPath();ctx.moveTo(-8,-13);ctx.quadraticCurveTo(-2,-30,2,-14);ctx.quadraticCurveTo(6,-26,9,-12);ctx.fill();ctx.stroke()}
+ if(p.i===3){ctx.beginPath();ctx.moveTo(-9,-11);ctx.lineTo(9,-11);ctx.lineTo(7,-19);ctx.lineTo(-7,-19);ctx.closePath();ctx.fillStyle='#171718';ctx.fill()}
+ ctx.restore()
+ ctx.font='600 15px Round, sans-serif';ctx.textAlign='center'
+ const label=p.i===0?'You!':p.name,y=p.y-30+bob
+ const w=ctx.measureText(label).width+12
+ ctx.fillStyle=p.i===0?'#ffdc63':'rgba(255,254,250,.9)';ctx.strokeStyle='#171718';ctx.lineWidth=1.5
+ ctx.beginPath();ctx.roundRect?ctx.roundRect(p.x-w/2,y-13,w,19,4):ctx.rect(p.x-w/2,y-13,w,19);ctx.fill();ctx.stroke()
+ ctx.fillStyle='#171718';ctx.fillText(label,p.x,y+1)
+}
+function hud(left){
+ $('warClock').textContent=format(Math.max(0,left))
+ $('warClock').classList.toggle('urgent',left<=10)
+ const total=game.tiles.length
+ $('warBars').innerHTML=game.players.map(p=>'<span style="--c:'+p.color+';--w:'+(p.score/total*100).toFixed(1)+'%"><b>'+(p.i===0?'You':p.name)+'</b>'+p.score+'</span>').join('')
+}
+
+function frame(now){
+ if(!game)return
+ const raw=now-game.last,dt=Math.min(.05,raw/1000);game.last=now
+ if(pop.open)game.start+=raw;else update(dt)
+ const left=Math.ceil(seconds-(now-game.start)/1000)
+ draw(now)
+ if(!(now-(game.hudAt||0)<200)){game.hudAt=now;hud(left)}
+ if(left<=0)return finish()
+ raf=requestAnimationFrame(frame)
+}
+function finish(){
+ hud(0)
+ const ranked=[...game.players].sort((a,b)=>b.score-a.score)
+ const me=game.players[0],won=me.score===ranked[0].score&&me.score>0
+ const tie=won&&ranked[1].score===me.score
+ const prize=won?prizes[seconds]:0
+ stop()
+ let saved=true
+ if(won){saved=wallet.earn(prize);beep('save')}else beep()
+ const board=ranked.map(p=>'<div class="rank '+(p.i===0?'mine':'')+'"><span>'+(1+ranked.findIndex(q=>q.score===p.score))+'</span><b style="color:'+p.color+'">'+(p.i===0?'You':p.name)+'</b><span>'+p.score+' tiles</span></div>').join('')
+ modal(tie?'Tied for first!':won?'You won the war!':'Time’s up!','<p class="reward">'+(won?'+'+prize+' tokens'+(saved?'':' this visit'):'Try another round!')+'</p>'+board,
+  [['Play again',begin],['Home',leave]])
+}
+})()

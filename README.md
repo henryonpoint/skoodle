@@ -1,6 +1,6 @@
 # Skoodle World
 
-A sketchbook browser game designed by Max. Draw freely, race bots in Speed, unlock prompt packs, or share a canvas with up to three friends in Collab. War and the gallery market are still in development.
+A sketchbook browser game designed by Max. Draw freely, race bots in Speed, unlock prompt packs, share a canvas with up to three friends in Collab, or paint the island in War against three bots (buy a paintball gun in the Shop to splat tiles from far away). The gallery market is still in development.
 
 ## Run locally
 
