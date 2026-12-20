@@ -2,12 +2,17 @@
 // GitHub Pages serves static files only, so Collab rooms run peer to peer
 // (game/peerroom.js over PeerJS) instead of through the Worker's /api/room.
 // Run after changing app/shell.html:  node scripts/build-pages.mjs
+import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
+
+// GitHub Pages caches files for ten minutes, so stamp game files with a content hash.
+const stamp = (name) =>
+  name + "?v=" + createHash("sha1").update(readFileSync(new URL("../game/" + name, import.meta.url))).digest("hex").slice(0, 8);
 
 const shell = readFileSync(new URL("../app/shell.html", import.meta.url), "utf8");
 const peer =
   '<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>' +
-  '<script src="peerroom.js"></script>';
+  '<script src="' + stamp("peerroom.js") + '"></script>';
 
 let page = shell.replace(
   "<head>",
@@ -18,5 +23,6 @@ const before = page;
 page = page.replace('<script src="collab.js"></script>', peer + '<script src="collab.js"></script>');
 if (page === before) throw new Error("app/shell.html no longer loads collab.js");
 
+page = page.replace(/(src|href)="([a-z]+\.(?:js|css))"/g, (match, attr, name) => attr + '="' + stamp(name) + '"');
 writeFileSync(new URL("../index.html", import.meta.url), page);
 console.log("Wrote index.html for GitHub Pages");
