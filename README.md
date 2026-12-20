@@ -22,4 +22,11 @@ Open the local URL printed by Wrangler. To test Collab, create a room in one tab
 - `app/api/room/` and `worker/rooms.ts` handle room requests.
 - `db/` and `drizzle/` define the D1 database and migrations.
 
-The repository contains source code and bundled game assets. Player galleries, room records and hosting credentials are excluded. Collab needs a Worker with D1. GitHub Pages alone cannot run the room server.
+The repository contains source code and bundled game assets. Player galleries, room records and hosting credentials are excluded.
+
+## GitHub Pages
+
+The game is published at https://henryonpoint.github.io/skoodle/ from the `main` branch. GitHub Pages serves static files only, so there Collab rooms run peer to peer: the host's browser keeps the room (`game/peerroom.js`) and friends connect to it directly through the free PeerJS service. The host needs to keep Skoodle World open while friends draw. The Worker build keeps using `/api/room` and D1.
+
+`index.html` at the repository root is generated from `app/shell.html`. After changing the shell, run `node scripts/build-pages.mjs` and commit the result.
+
