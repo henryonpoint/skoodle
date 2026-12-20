@@ -119,6 +119,42 @@ function handle(r,body){
  return snapshot(r,me,after)
 }
 
+// Use a local message channel when two players share a browser profile.
+// Only the tab that owns the live PeerJS ID answers for the room.
+let channel=null
+try{channel=new BroadcastChannel('skoodle.collab.v1')}catch{}
+const localRequests=new Map()
+const sameBrowser=new Set()
+if(channel)channel.onmessage=({data:m})=>{
+ if(m?.reply){
+  localRequests.get(m.reply)?.(m)
+  return
+ }
+ if(!m?.id||!m.body||m.body.action==='create')return
+ const r=hosted[m.body.code]
+ if(!r?.peer||r.peer.destroyed)return
+ try{channel.postMessage({reply:m.id,data:handle(r,m.body)})}
+ catch(e){channel.postMessage({reply:m.id,error:e.known?e.message:'Try again.'})}
+}
+function nearby(code,body){
+ return new Promise((resolve,reject)=>{
+  const id=crypto.randomUUID()
+  const timer=setTimeout(()=>{
+   localRequests.delete(id)
+   sameBrowser.delete(code)
+   resolve(null)
+  },sameBrowser.has(code)?1800:350)
+  localRequests.set(id,m=>{
+   clearTimeout(timer)
+   localRequests.delete(id)
+   sameBrowser.add(code)
+   if(m.error)reject(new Known(m.error))
+   else resolve(m.data)
+  })
+  channel.postMessage({id,body})
+ })
+}
+
 // ---------- PeerJS plumbing ----------
 function openPeer(id){
  return new Promise((resolve,reject)=>{
@@ -234,6 +270,10 @@ window.skoodleRooms=async input=>{
  }
  const code=typeof body.code==='string'?body.code.trim().toUpperCase():''
  if(!/^[0-9A-Z]{6}$/.test(code))fail('Enter a six-character room code.')
+ if(channel&&!hosted[code]?.peer&&(sameBrowser.has(code)||!links[code])){
+  const local=await nearby(code,{...body,code})
+  if(local)return local
+ }
  const mine=load(code)
  if(mine&&mine.players[0]?.secret===String(body.secret).toLowerCase()){
   // This browser is the host: keep the room open for friends and answer locally.
@@ -249,7 +289,7 @@ window.skoodleRooms=async input=>{
  }catch(e){
   if(e.known)throw e
   const why=/[?&]debug\b/.test(location.search)?' ('+(e?.type||e?.message||e)+')':''
-  if(body.action==='join')fail('Can\u2019t reach room '+code+'. The host needs to keep Skoodle World open.'+why,503)
+  if(body.action==='join')fail('Can\u2019t reach room '+code+'. Check the code and keep the host tab open. If it still fails, try another network.'+why,503)
   throw e
  }
 }
