@@ -1,0 +1,221 @@
+:root {
+  --bar: 62px;
+}
+
+body:not(.hub) > header {
+  height: var(--bar);
+}
+
+header .s-title {
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 1.3vw, 15px);
+  margin: 0;
+  min-width: 0;
+}
+
+header .s-title h1 {
+  margin: 0;
+  color: #24231f;
+  font: 700 clamp(30px, 3.8vw, 46px)/1 Sketch, cursive;
+  white-space: nowrap;
+}
+
+header .s-title h1 svg {
+  display: none;
+}
+
+header .s-title .s-save {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 4px 10px;
+  border: 1px solid #24231f;
+  border-radius: 5px 7px 5px 6px;
+  box-shadow: 1px 1px 0 #24231f;
+  background: #254bfa;
+  color: white;
+  font: 700 14px/1 Round, system-ui, sans-serif;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+header .s-save:disabled {
+  opacity: .48;
+  cursor: default;
+}
+
+header .s-save svg {
+  width: 17px;
+  height: 17px;
+  flex: none;
+}
+
+.hub header .s-title,
+.racing header .s-title {
+  display: none;
+}
+
+#studio .s-wrap {
+  width: 100%;
+  height: calc(100dvh - var(--bar) - var(--prompt, 0px));
+  padding: 3px clamp(7px, 1vw, 16px) max(7px, env(safe-area-inset-bottom));
+}
+
+#studio .s-work {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  gap: 8px;
+  align-items: stretch;
+}
+
+#studio .s-body {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  width: 100%;
+  gap: 7px;
+}
+
+#studio .s-paper {
+  display: grid;
+  grid-template: 100% / 100%;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  background: #e9e7e1;
+}
+
+#studio .s-tools {
+  display: grid;
+  grid-template-columns: 1fr;
+  align-self: start;
+  gap: 5px;
+  padding: 5px;
+  width: auto;
+}
+
+#studio .s-history {
+  grid-column: auto;
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+#studio .s-tools .s-button,
+#studio .s-tools .s-history .s-button {
+  justify-content: center;
+  width: 39px;
+  min-width: 0;
+  min-height: 37px;
+  padding: 4px;
+}
+
+#studio .s-tools .s-button span {
+  display: none;
+}
+
+#studio .s-tools .s-button svg {
+  width: 20px;
+  height: 20px;
+}
+
+#studio .s-rule {
+  display: none;
+}
+
+#studio .s-settings {
+  width: max-content;
+  max-width: 100%;
+  padding: 5px 8px;
+  gap: 7px 12px;
+}
+
+#studio .s-swatch {
+  width: clamp(22px, 6.8vw, 34px);
+  min-height: clamp(22px, 6.8vw, 34px);
+}
+
+#studio .s-button.s-size {
+  width: 33px;
+  min-height: 33px;
+  font-size: inherit;
+}
+
+@media (max-width: 700px) {
+  :root {
+    --bar: 53px;
+  }
+
+  body:not(.hub) header .s-title h1 {
+    display: none;
+  }
+
+  header .s-title .s-save {
+    padding-inline: 7px;
+  }
+
+  #studio .s-group-label {
+    display: none;
+  }
+
+  #studio .s-group {
+    gap: clamp(3px, 1.15vw, 7px);
+  }
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  #studio .s-work {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  #studio .s-tools {
+    display: flex;
+    justify-self: center;
+    flex-wrap: nowrap;
+  }
+
+  #studio .s-history {
+    display: flex;
+  }
+
+  #studio .s-tools .s-button {
+    width: clamp(34px, 11vw, 42px);
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  :root {
+    --bar: 45px;
+  }
+
+  header .s-title h1 {
+    font-size: 29px;
+  }
+
+  header .s-title .s-save {
+    min-height: 34px;
+  }
+
+  #studio .s-tools .s-button,
+  #studio .s-tools .s-history .s-button {
+    width: 35px;
+    min-height: 32px;
+  }
+
+  #studio .s-settings {
+    padding-block: 4px;
+  }
+
+  #studio .s-swatch,
+  #studio .s-button.s-size {
+    width: 25px;
+    min-height: 25px;
+  }
+}

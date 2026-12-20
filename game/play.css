@@ -1,0 +1,60 @@
+body:not(.racing) #raceStats,body:not(.racing) #prompts,body.racing #shop,body.racing #gallery{display:none}
+body.racing{--prompt:78px}
+#raceStats{display:flex;align-items:center;gap:24px;justify-content:center;flex:auto;font-size:21px}
+#clock{font-variant-numeric:tabular-nums;font-size:26px}
+#clock.urgent{color:#bd2525}
+#points{background:linear-gradient(175deg,transparent 44%,#ffda64 45% 92%,transparent 93%);white-space:nowrap}
+#prompts{height:var(--prompt);display:grid;grid-template-columns:1fr 1fr auto;align-items:stretch;gap:12px;max-width:780px;margin:auto;padding:3px 10px 10px}
+#prompts button,#times button{background:var(--paper);border:1.5px solid #191919;border-radius:7px 5px 9px 6px;box-shadow:1px 2px;line-height:1.12}
+#prompts small{display:block;margin-bottom:3px;font-size:14px}
+#prompts strong{font-size:20px}
+#prompts button[aria-pressed=true],#times button[aria-pressed=true]{background:#ffdc63;box-shadow:2px 3px}
+#prompts #done{background:var(--blue);color:white;font:30px Sketch;padding:0 30px;box-shadow:2px 3px #171718}
+#content:has(.raceArt) h2{margin:0}
+.raceArt{width:144px;height:126px;margin:4px auto;background:url(world.png) 48% 43% / 356% auto no-repeat;mix-blend-mode:multiply;clip-path:polygon(0 0,100% 0,100% 84%,83% 100%,0 100%)}
+.rules,#times{display:flex;justify-content:center;gap:12px}
+.rules span{font-size:16px;padding:2px 4px;background:linear-gradient(transparent 55%,#a0c5ff 55%)}
+.rules span+span{background:linear-gradient(transparent 55%,#ffda64 55%)}
+#times{margin-top:22px}
+#times button{flex:1;min-height:44px;font-size:16px}
+#prize{font-size:16px}
+.rank{display:grid;grid-template-columns:30px 1fr auto;gap:5px;text-align:left;border-bottom:1px dashed #999;padding:10px 3px;font-size:16px}
+.mine{background:#ffdf72}
+.reward{color:var(--blue)}
+#reel{display:flex;overflow-x:auto;margin-bottom:10px;gap:10px}
+#reel figure{margin:0;flex:0 0 110px;font-size:14px}
+#reel img{object-fit:contain;height:80px;background:white}
+@media(max-width:640px),(max-height:540px){
+body.racing{--prompt:72px}
+#raceStats{font-size:16px;gap:10px}
+#clock{font-size:20px}
+#prompts{gap:6px;padding:3px 8px 8px}
+#prompts small{font-size:13px}
+#prompts button{font-size:14px;padding:1px 3px}
+#prompts strong{font-size:15px}
+#prompts #done{font-size:23px;padding:0 10px}
+.racing #home span{display:none}
+#popup{padding:22px 14px}
+}
+@media(max-height:540px){body.racing{--prompt:51px}#prompts small{display:inline;margin-right:6px}.raceArt{display:none}}
+@media(max-width:980px){header .s-title h1{display:none}body:not(.hub) header .pill span{display:none}}
+@media(max-width:390px){body:not(.hub) #shop{display:none}}
+@media(max-width:700px){#studio .s-settings{width:100%}#studio .s-swatch{min-height:clamp(30px,8vw,36px);width:clamp(30px,8vw,36px)}}
+@media(max-width:445px){
+body:not(.hub) #shop,body:not(.hub) .s-save svg{display:none}
+body:not(.hub) header{padding-inline:6px;gap:3px}
+body:not(.hub) header .pill{width:39px;min-width:38px;padding:0}
+body:not(.hub) #coins{font-size:15px;padding:0 6px;gap:3px}
+body:not(.hub) .s-title .s-save{min-height:40px;font-size:14px}
+#studio .s-settings{display:grid;grid-template-columns:1fr 24%;padding:5px;gap:5px}
+#studio .s-settings .s-group:first-child{display:grid;grid-template-columns:repeat(6,auto);gap:5px}
+#studio .s-settings input{width:94%;margin:0}
+#studio .s-settings .s-group:last-child{gap:0}
+#studio .s-settings .s-group:last-child .s-group-label{display:block;margin-right:3px}
+#studio .s-swatch{width:clamp(29px,9.3vw,39px);min-height:clamp(29px,9.3vw,39px)}
+#raceStats{gap:7px;font-size:15px}
+}
+@media(min-width:981px){body:not(.hub) header .s-title{flex:1;justify-content:flex-end}header .s-title h1{position:absolute;left:50%;translate:-50%}}
+@media(min-width:701px) and (max-width:980px){body:not(.hub) header{padding-inline:12px;gap:8px}}
+#studio .s-paper{touch-action:none}
+@media(max-height:360px){#studio .s-tools,#studio .s-history{gap:2px}#studio .s-tools .s-button,#studio .s-tools .s-history .s-button{min-height:28px;padding:1px}}

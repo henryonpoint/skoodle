@@ -1,0 +1,39 @@
+body:not(.together) #roomBar,.together #shop,.together #gallery,.together .s-title{display:none}
+.together{--prompt:60px}
+#inspo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 14px}
+#inspo button{border:1.5px solid;border-radius:6px 9px;background:white;padding:6px 0;font:15px Round}
+#inspo button[aria-pressed=true]{background:#ffde68;box-shadow:2px 2px}
+#inspo svg{width:100%;height:52px;display:block}
+#joinForm{display:flex;justify-content:center;gap:8px;margin:16px 0 6px;padding-top:16px;border-top:1px dashed}
+#invite{font:18px Round;letter-spacing:2px;text-align:center;width:155px;border:2px solid;border-radius:6px;text-transform:uppercase}
+#invite::placeholder{text-transform:none;letter-spacing:normal}
+#notice{font-size:16px;color:#a32e17}
+#past{max-height:105px;overflow:auto;margin:10px 0}
+#past button{display:block;width:100%;border:0;background:#eef3ff;font-size:16px;min-height:42px;margin-bottom:4px}
+#roomBar{display:flex;align-items:center;gap:12px;padding:0 2% 7px;height:var(--prompt);position:relative;z-index:3}
+#copyRoom{background:#ffda64;letter-spacing:1px}
+#artists{display:flex;align-items:center;justify-content:center;gap:16px;flex:1;font:16px Round}
+#finishArt{background:var(--blue);color:white}
+#faces{position:absolute;right:4%;top:100%;background:white;box-shadow:2px 3px;border:2px solid;border-radius:8px;padding:5px}
+#faces button{background:none;border:0;font-size:24px;min-width:46px;height:48px}
+.together header:after{content:"Collab";position:absolute;left:50%;translate:-50%;font:38px Sketch;rotate:-2deg}
+.penPin{position:fixed;pointer-events:none;transform:translate(-2px,-32px);font:16px Round;text-shadow:1px 1px white,-1px -1px white}
+.penPin svg{height:34px;width:34px}
+.together.complete #studio{pointer-events:none}
+.together.complete #react{visibility:hidden}
+#teamPrint{max-height:38vh;object-fit:contain;background:white}
+#sellShelf{margin:20px auto 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:720px){
+.together{--prompt:91px}
+#roomBar{justify-content:center;gap:8px;flex-wrap:wrap}
+#roomBar .pill{font-size:15px;padding:0 10px;min-height:41px}
+#artists{order:5;flex-basis:100%;font-size:14px;gap:9px}
+.together header:after{left:35%;font-size:29px}
+}
+@media(max-height:500px) and (orientation:landscape){
+.together{--prompt:48px}
+#roomBar{flex-wrap:nowrap;gap:6px}
+#artists{order:0;flex:1;gap:6px;font-size:13px}
+#roomBar .pill{min-height:36px;font-size:14px;padding:0 7px}
+.together header:after{font-size:26px;left:33%}
+}
