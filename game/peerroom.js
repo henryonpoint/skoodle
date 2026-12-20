@@ -157,6 +157,7 @@ async function guestPeer(){
  guest=openPeer().catch(e=>{guest=null;throw e})
  guest=await guest
  guest.on('error',e=>{
+  console.warn('Skoodle guest',e.type||e)
   if(e.type==='peer-unavailable'){
    const code=String(e.message||'').match(/skoodle-world-room-([0-9a-z]{6})/i)?.[1]?.toUpperCase()
    if(code&&links[code])links[code].fail(new Error('peer-unavailable'))
@@ -234,7 +235,8 @@ window.skoodleRooms=async input=>{
   return await ask(code,{...body,code})
  }catch(e){
   if(e.known)throw e
-  if(body.action==='join')fail('Can\u2019t reach room '+code+'. The host needs to keep Skoodle World open.',503)
+  const why=/[?&]debug\b/.test(location.search)?' ('+(e?.type||e?.message||e)+')':''
+  if(body.action==='join')fail('Can\u2019t reach room '+code+'. The host needs to keep Skoodle World open.'+why,503)
   throw e
  }
 }
