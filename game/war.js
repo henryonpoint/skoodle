@@ -4,7 +4,7 @@
 (()=>{
 const W=1000,H=640,R=17,DX=R*2,DY=R*1.732,X0=40,Y0=34
 const colors=['#2652ed','#e8622a','#8a4fd8','#139a72']
-const names=['You','cat-boy!','fire-water2','Player_86342']
+const names=['You','Computer 1','Computer 2','Computer 3']
 const prizes={60:25,120:50}
 const format=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0')
 let seconds=60,game=null,raf=0
@@ -87,8 +87,8 @@ function begin(){
  $('warShoot').hidden=!game.gun
  $('home').onclick=leavePrompt
  $('warLog').innerHTML=''
- log('hi_9 (You!) was chosen Blue')
- game.players.slice(1).forEach(p=>log(p.name+' was chosen '+['Blue','Orange','Purple','Green'][p.i]))
+ log('You are Blue')
+ game.players.slice(1).forEach(p=>log(p.name+' is '+['Blue','Orange','Purple','Green'][p.i]))
  scrollTo(0,0)
  cancelAnimationFrame(raf);raf=requestAnimationFrame(frame)
 }
