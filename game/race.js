@@ -55,8 +55,8 @@
     const nextHard = makeDeck(pack?.hard||hardPrompts);
     const nextPair = () => ({ easy: nextEasy(), hard: nextHard() });
     const bots = [
-      makeBot('Doodle Noodle', duration, 11, 20, 0.28),
-      makeBot('Captain Crayon', duration, 14, 24, 0.18),
+      makeBot('Computer 1', duration, 11, 20, 0.28),
+      makeBot('Computer 2', duration, 14, 24, 0.18),
     ];
     let pair = nextPair();
     let score = 0;
