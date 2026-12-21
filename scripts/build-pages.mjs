@@ -1,6 +1,6 @@
 // Builds index.html at the repository root for GitHub Pages.
-// GitHub Pages serves static files only, so Collab rooms run peer to peer
-// (game/peerroom.js over PeerJS) instead of through the Worker's /api/room.
+// Collab uses the room server in game/rooms-server.js (deployed to Cloudflare by
+// .github/workflows/rooms.yml). Until that is set, rooms run peer to peer (game/peerroom.js).
 // Run after changing app/shell.html:  node scripts/build-pages.mjs
 import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -11,6 +11,7 @@ const stamp = (name) =>
 
 const shell = readFileSync(new URL("../app/shell.html", import.meta.url), "utf8");
 const peer =
+  '<script src="' + stamp("rooms-server.js") + '"></script>' +
   '<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>' +
   '<script src="' + stamp("peerroom.js") + '"></script>';
 

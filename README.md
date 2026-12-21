@@ -26,7 +26,12 @@ The repository contains source code and bundled game assets. Player galleries, r
 
 ## GitHub Pages
 
-The game is published at https://henryonpoint.github.io/skoodle/ from the `main` branch. GitHub Pages serves static files only, so there Collab rooms run peer to peer: the host's browser keeps the room (`game/peerroom.js`) and friends connect to it directly through the free PeerJS service. The host needs to keep Skoodle World open while friends draw. The Worker build keeps using `/api/room` and D1.
+The game is published at https://henryonpoint.github.io/skoodle/ from the `main` branch. `index.html` at the repository root is generated from `app/shell.html`; after changing the shell, run `node scripts/build-pages.mjs` and commit the result.
 
-`index.html` at the repository root is generated from `app/shell.html`. After changing the shell, run `node scripts/build-pages.mjs` and commit the result.
+### Collab rooms
 
+Pages serves static files only, so Collab rooms run on a small Cloudflare Worker in `room-server/` (the same `worker/rooms.ts` logic, with a D1 database). Rooms live on the server: they work on any network and keep going if the host closes the game.
+
+`.github/workflows/rooms.yml` deploys it on every push that changes the room server, creates the `skoodle-rooms` D1 database the first time, and writes the server's address into `game/rooms-server.js`. It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts edit and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`.
+
+Until that address is set, Collab falls back to peer-to-peer rooms (`game/peerroom.js` over PeerJS), where the host must keep the game open.

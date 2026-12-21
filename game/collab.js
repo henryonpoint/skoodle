@@ -28,14 +28,17 @@ function remember(r){
  persist('skoodle.sessions',JSON.stringify([record,...saved.filter(x=>x.secret!==r.secret)].slice(0,24)))
 }
 async function request(body){
- if(window.skoodleRooms)return window.skoodleRooms(body)
- const raw=await fetch('/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})
- const data=await raw.json()
+ const server=window.SKOODLE_ROOM_SERVER
+ if(!server&&window.skoodleRooms)return window.skoodleRooms(body)
+ let raw
+ try{raw=await fetch((server||'')+'/api/room',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:AbortSignal.timeout(12000)})}
+ catch(e){throw Object.assign(new Error('Can\u2019t reach the room server. Check your internet and try again.'),{known:body.action!=='sync'})}
+ const data=await raw.json().catch(()=>({error:'The room server had a problem. Try again.'}))
  if(data.error||!raw.ok)throw Object.assign(new Error(data.error||'Try again.'),{known:true})
  return data
 }
 function lobby(){
- modal('Collab','<p>Draw together with 2–4 friends.</p><div id="inspo"></div><button class="pill action" id="createRoom">Create room</button><form id="joinForm"><input id="invite" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code" maxlength="6" required><button class="pill">Join</button></form><div id="notice" role="status"></div><div id="past"></div><small>Rooms last 24 hours. Only share your code with friends.'+(window.skoodleRooms?' The host keeps Skoodle World open while friends draw.':'')+'</small>')
+ modal('Collab','<p>Draw together with 2–4 friends.</p><div id="inspo"></div><button class="pill action" id="createRoom">Create room</button><form id="joinForm"><input id="invite" autocomplete="off" autocapitalize="characters" placeholder="Room code" aria-label="Room code" maxlength="6" required><button class="pill">Join</button></form><div id="notice" role="status"></div><div id="past"></div><small>Rooms last 24 hours. Only share your code with friends.'+(window.skoodleRooms&&!window.SKOODLE_ROOM_SERVER?' The host keeps Skoodle World open while friends draw.':'')+'</small>')
  let choice='Blank'
  for(const [name,path] of Object.entries(shapes)){
   const b=document.createElement('button')
