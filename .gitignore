@@ -43,3 +43,6 @@ yarn-error.log*
 
 # OS metadata
 .DS_Store
+
+# Wrangler scratch files in the room server
+room-server/.wrangler/
