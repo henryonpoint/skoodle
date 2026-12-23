@@ -60,7 +60,7 @@ header .s-save svg {
 
 #studio .s-wrap {
   width: 100%;
-  height: calc(100dvh - var(--bar) - var(--prompt, 0px));
+  height: calc(100dvh - var(--bar) - var(--prompt, 0px) - var(--rivals, 0px));
   padding: 3px clamp(7px, 1vw, 16px) max(7px, env(safe-area-inset-bottom));
 }
 

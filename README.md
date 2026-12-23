@@ -35,3 +35,17 @@ Pages serves static files only, so Collab rooms run on a small Cloudflare Worker
 `.github/workflows/rooms.yml` deploys it on every push that changes the room server, creates the `skoodle-rooms` D1 database the first time, and writes the server's address into `game/rooms-server.js`. It needs two repository secrets, `CLOUDFLARE_API_TOKEN` (Workers Scripts edit and D1 edit) and `CLOUDFLARE_ACCOUNT_ID`.
 
 Until that address is set, Collab falls back to peer-to-peer rooms (`game/peerroom.js` over PeerJS), where the host must keep the game open.
+
+### Features that need the room server
+
+The same Worker also runs:
+
+- **War with friends**: `room-server/war.ts`, a Durable Object per war code over WebSocket (`/war/CODE`). It holds the shared island seed, the clock and tile ownership for up to 4 players.
+- **Gallery market**: `worker/market.ts` (`/api/market`). When a host sells team art from Collab, a copy is listed in the Shop; other players can buy it for half the sale price.
+- **Player names** in Collab rooms (stored in the `world_names` table).
+
+Without the server, War is against the computer only, the market shows a note, and names stay on each device.
+
+## Player profile
+
+Tap the avatar button at the top of the home screen to set a name and pick a face. It is saved in the browser and shows in Speed results, War and Collab.

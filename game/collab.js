@@ -28,6 +28,7 @@ function remember(r){
  persist('skoodle.sessions',JSON.stringify([record,...saved.filter(x=>x.secret!==r.secret)].slice(0,24)))
 }
 async function request(body){
+ if(window.player&&(body.action!=='sync'||!body.after))body={...body,name:player.name}
  const server=window.SKOODLE_ROOM_SERVER
  if(!server&&window.skoodleRooms)return window.skoodleRooms(body)
  let raw
@@ -124,6 +125,7 @@ function update(r,d){
   r.out=[];r.intent=null;remember(r)
   if(freshlyDone){r.board.destroy();document.getElementById('studio').inert=true}if(freshlyDone)saveArt(r.board.export())
   if(sale)credit(r)
+  if(sale&&r.me===0)window.listOnMarket?.(r.code,r.secret,r.board.export())
   summary(r)
  }
  $('finishArt').textContent=r.finished?'Artwork':'Finish'
@@ -131,16 +133,16 @@ function update(r,d){
  $('artists').replaceChildren()
  const rect=r.canvas.getBoundingClientRect()
  for(const p of d.players){
-  const badge=document.createElement('span');badge.style.color=colors[p.seat];badge.textContent=p.seat===r.me?'You':names[p.seat]
+  const badge=document.createElement('span');badge.style.color=colors[p.seat];badge.textContent=p.seat===r.me?'You':(p.name||names[p.seat])
   badge.title=names[p.seat]+(p.seat===0?' · Host':'')
   if(d.artists.includes(p.seat))badge.textContent+=' ✓'
   $('artists').append(badge)
-  if(p.emote&&p.time>0&&p.time!==r.seen[p.seat]&&(!first||Math.abs(Date.now()-p.time)<4000))toast(names[p.seat]+' '+reactions[p.emote])
+  if(p.emote&&p.time>0&&p.time!==r.seen[p.seat]&&(!first||Math.abs(Date.now()-p.time)<4000))toast((p.name||names[p.seat])+' '+reactions[p.emote])
   r.seen[p.seat]=p.time
   if(p.seat===r.me)continue
   let pin=r.pins[p.seat]
   if(!pin){
-   pin=r.pins[p.seat]=document.createElement('div');pin.className='penPin';pin.style.color=colors[p.seat];pin.innerHTML='<svg viewBox="0 0 35 35"><path d="M2 33L5 22 25 2 33 10 13 30Z" fill="currentColor" stroke="#191919" stroke-width="1.5"/><path d="M5 22L13 30 2 33Z" fill="#fff1cd" stroke="#191919"/></svg>'+names[p.seat];document.body.append(pin)
+   pin=r.pins[p.seat]=document.createElement('div');pin.className='penPin';pin.style.color=colors[p.seat];pin.innerHTML='<svg viewBox="0 0 35 35"><path d="M2 33L5 22 25 2 33 10 13 30Z" fill="currentColor" stroke="#191919" stroke-width="1.5"/><path d="M5 22L13 30 2 33Z" fill="#fff1cd" stroke="#191919"/></svg>';pin.append(p.name||names[p.seat]);document.body.append(pin)
   }
   pin.hidden=r.finished||!p.seen||Math.abs(Date.now()-p.seen)>4500
   pin.style.left=rect.left+rect.width*p.x/1000+'px';pin.style.top=rect.top+rect.height*p.y/700+'px'

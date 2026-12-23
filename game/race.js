@@ -64,6 +64,7 @@
     return {
       get pair() { return pair; },
       get score() { return score; },
+      get bots() { return bots; },
       skip(){pair=nextPair()},
       submit(level) {
         if (level !== 'easy' && level !== 'hard') return 0;

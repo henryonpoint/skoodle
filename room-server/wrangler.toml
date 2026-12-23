@@ -8,3 +8,11 @@ workers_dev = true
 binding = "DB"
 database_name = "skoodle-rooms"
 database_id = "REPLACED_BY_WORKFLOW"
+
+[[durable_objects.bindings]]
+name = "WAR"
+class_name = "WarRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["WarRoom"]

@@ -6,7 +6,7 @@ name: Deploy room server
 on:
   push:
     branches: [main]
-    paths: ["room-server/**", "worker/rooms.ts", ".github/workflows/rooms.yml"]
+    paths: ["room-server/**", "worker/rooms.ts", "worker/market.ts", ".github/workflows/rooms.yml"]
   workflow_dispatch:
 
 permissions:

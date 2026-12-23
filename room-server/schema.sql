@@ -35,3 +35,20 @@ CREATE TABLE IF NOT EXISTS `world_rooms` (
 );
 
 CREATE INDEX IF NOT EXISTS `world_rooms_expires` ON `world_rooms` (`expires`);
+CREATE TABLE IF NOT EXISTS `world_names` (
+	`room` text NOT NULL,
+	`seat` integer NOT NULL,
+	`name` text NOT NULL,
+	PRIMARY KEY(`room`, `seat`),
+	FOREIGN KEY (`room`) REFERENCES `world_rooms`(`code`) ON UPDATE no action ON DELETE cascade
+);
+
+CREATE TABLE IF NOT EXISTS `world_market` (
+	`id` integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+	`room` text NOT NULL UNIQUE,
+	`title` text NOT NULL,
+	`artists` text NOT NULL,
+	`price` integer NOT NULL,
+	`image` text NOT NULL,
+	`created` integer NOT NULL
+);

@@ -43,6 +43,14 @@ function validateEvent(input: unknown): RoomEvent | null {
   return event;
 }
 
+// Player names are optional and stored apart from the original tables, so a
+// database without world_names keeps working (names just stay hidden).
+export function cleanName(input: unknown): string | null {
+  if (typeof input !== "string") return null;
+  const name = input.trim().replace(/\s+/g, " ");
+  return /^[A-Za-z0-9_!.\- ]{1,14}$/.test(name) ? name : null;
+}
+
 function randomCode() {
   let code = "";
   while (code.length < 6) {
@@ -117,6 +125,12 @@ async function roomAction(request: Request, db: D1Database): Promise<Response> {
   const member = await prepare("SELECT seat FROM world_players WHERE room = ? AND secret = ?", code, secret).first<{ seat: number }>();
   if (!member) return action === "join" ? error("This room has four players.", 409) : error("Join the room first.", 403);
   const me = member.seat;
+  const name = cleanName(body.name);
+  if (name && action !== "finish" && action !== "sell") {
+    try {
+      await prepare("INSERT INTO world_names (room, seat, name) VALUES (?, ?, ?) ON CONFLICT (room, seat) DO UPDATE SET name = excluded.name WHERE name <> excluded.name", code, me, name).run();
+    } catch {}
+  }
 
   if (action === "sync") {
     const updates: D1PreparedStatement[] = [];
@@ -167,11 +181,16 @@ async function roomAction(request: Request, db: D1Database): Promise<Response> {
   ]);
   const state = room.results[0] as Room | undefined;
   if (!state) return error("That room is missing or expired.", 404);
+  const named = new Map<number, string>();
+  try {
+    const rows = await prepare("SELECT seat, name FROM world_names WHERE room = ?", code).all<{ seat: number; name: string }>();
+    for (const row of rows.results) named.set(row.seat, row.name);
+  } catch {}
   return Response.json({
     code,
     me,
     template: state.template,
-    players: players.results as Player[],
+    players: (players.results as Player[]).map((p) => (named.has(p.seat) ? { ...p, name: named.get(p.seat) } : p)),
     events: (delta.results as { seq: number; player: number; payload: string }[]).map(
       ({ seq, player, payload }) => ({ ...JSON.parse(payload), seq, player }),
     ),

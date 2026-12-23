@@ -29,3 +29,11 @@ body.warring #shop,body.warring #gallery{display:none}
 .warring #home span{display:none}
 }
 .warring header .s-title,.warring header .s-save{display:none}
+#warJoin{display:flex;gap:8px;justify-content:center;margin:14px 0 6px}
+#warJoin input{font:inherit;font-size:18px;width:9ch;text-transform:uppercase;text-align:center;padding:6px 8px;border:2px solid #1a191a;border-radius:7px 5px 8px 6px}
+#warNote{min-height:1.4em;color:#bd2525;font-size:15px}
+.warCode{font-size:26px;letter-spacing:.08em;background:#ffdc63;padding:0 8px}
+.warPlayers{list-style:none;padding:0;margin:10px auto;max-width:300px;display:grid;gap:6px}
+.warPlayers li{display:flex;align-items:center;gap:8px;border:1.5px solid #191919;border-left:8px solid var(--c);border-radius:6px;padding:4px 8px;background:var(--paper)}
+.warPlayers small{margin-left:auto;font-size:12px;background:#eee;padding:0 6px;border-radius:4px}
+.warPlayers small+small{margin-left:4px}

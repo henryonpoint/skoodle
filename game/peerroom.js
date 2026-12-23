@@ -86,6 +86,8 @@ function handle(r,body){
   }
  }
  const member=r.players.find(p=>p.secret===secret)
+ const cleanName=typeof body.name==='string'?body.name.trim().replace(/\s+/g,' '):''
+ if(member&&/^[A-Za-z0-9_!.\- ]{1,14}$/.test(cleanName)&&action!=='finish'&&action!=='sell')member.name=cleanName
  if(!member)fail(action==='join'?'This room has four players.':'Join the room first.',action==='join'?409:403)
  const me=member.seat
  if(action==='sync'){

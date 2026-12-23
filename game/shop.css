@@ -56,4 +56,18 @@ body.racing{--prompt:99px}
 }
 @media(max-height:540px) and (orientation:landscape){#prompts .sample{width:33px;height:35px}#prompts small{font-size:12px}#prompts strong{font-size:14px}#prompts{gap:6px}}
 .racing #toast{bottom:18%;font-size:16px}
-.gearArt{display:block;aspect-ratio:1;width:100%;height:auto;border:1px solid #272420;background:#fffefa}
+/* Gear and supplies use crops of the home-screen art so every print matches */
+.print.crop{background-image:url(world.png);background-color:#fffdfa}
+.print.gun{background-position:95% 51%;background-size:283% auto}
+.print.kit{background-position:3% 51%;background-size:305% auto}
+.print.neon{filter:hue-rotate(115deg) saturate(1.8) brightness(1.05)}
+.print.pastel{filter:saturate(.45) brightness(1.18) hue-rotate(-30deg)}
+.print.metal{filter:grayscale(.65) sepia(.55) contrast(1.1)}
+#frames{row-gap:calc(3vw + 80px)}
+#frames .aisle{grid-column:1/-1;align-self:start;height:max-content;padding:0 2px;margin:0 0 -50px;font:clamp(30px,3vw,46px)/1 Sketch;text-align:left;background:linear-gradient(transparent 62%,#ffdb54 62% 90%,transparent 90%);width:max-content}
+#frames .aisle:first-child{margin-top:-30px}
+.chips{display:flex;justify-content:center;gap:4px;margin:2px 0 6px}
+.chips i{width:16px;height:16px;border-radius:50%;border:1.5px solid #1a191a}
+.marketNote{grid-column:1/-1;margin:-40px 0 0;text-align:left}
+.frame.market img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border:1px solid #272420}
+.frame .by{display:block;font-size:14px;margin:-4px 0 6px}

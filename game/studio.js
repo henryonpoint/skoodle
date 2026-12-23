@@ -51,6 +51,7 @@
       #studio .s-group-label { font-size:13px; font-weight:850; margin-right:3px; }
       #studio .s-swatch { padding:0; min-height:35px; width:35px; background:var(--swatch); border-radius:50%; box-shadow:0 2px 0 var(--s-ink); }
       #studio .s-swatch[aria-pressed="true"] { outline:2px solid var(--s-ink); outline-offset:2px; }
+      body.racing #studio .s-swatch.supply { display:none; }
       #studio .s-size { padding:0; min-height:30px; width:30px; box-shadow:0 2px 0 var(--s-ink); }
       #studio .s-size[aria-pressed="true"] { background:var(--s-sun); }
       #studio .s-size span { width:var(--dot); height:var(--dot); background:currentColor; border-radius:50%; }
@@ -192,6 +193,15 @@
     }
     window.beep?.('draw');
   });
+
+  // Colors bought in the Shop as art supplies join the palette (not in Speed).
+  window.addSupplyColors = list => {
+    const group = studio.querySelector('[role="group"][aria-label="Colors"]');
+    for (const [name, hex] of list || []) {
+      if (group.querySelector(`[data-color="${hex}"]`)) continue;
+      group.insertAdjacentHTML('beforeend', `<button class="s-button s-swatch supply" type="button" data-color="${hex}" style="--swatch:${hex}" aria-label="${name}" title="${name}" aria-pressed="false"></button>`);
+    }
+  };
 
   window.flushStudio = flush;
   window.openStudio = async (dataURL, isRace=false, shared=null) => {

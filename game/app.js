@@ -30,10 +30,17 @@ function modal(title,body,actions=[]){
  for(const [text,fn] of actions){const b=document.createElement('button');b.textContent=text;b.className='pill action';b.onclick=fn;content.append(b)}
  if(!pop.open)pop.showModal()
 }
+// When each drawing was saved, for the date on its gallery frame.
+const artKey=url=>url.length+'.'+url.slice(-24)
+let artDates={}
+try{artDates=JSON.parse(localStorage.artDates||'{}')}catch{}
+function stamp(url){if(!artDates[artKey(url)]){artDates[artKey(url)]=Date.now();persist('artDates',JSON.stringify(artDates))}}
+window.artDate=url=>artDates[artKey(url)]
 window.draft=url=>{current=url;if(!persist('sketch',url||''))toast('Draft kept for this visit only')}
 window.saveArt=url=>{
  try{pics=Array.from(new Set([...pics,...JSON.parse(localStorage.art||'[]')]))}catch{}
  if(!pics.includes(url))pics.unshift(url)
+ stamp(url)
  beep('save'); toast(persist('art',JSON.stringify(pics))?'Saved to your gallery!':'Saved for this visit only. Storage is full.')
 }
 function draw(url){
@@ -47,10 +54,53 @@ function fresh(url){
  if(current&&!pics.includes(current)&&current!==url)modal('Save your sketch?','<p>Keep a copy before changing pages.</p>',[['Save and go',()=>{saveArt(current);draw(url)}],['Discard sketch',()=>draw(url)]])
  else draw(url)
 }
+// The gallery is a hall with columns and framed drawings, from Max's sketch.
+const hall=document.createElement('main')
+hall.id='hall';hall.hidden=true
+hall.innerHTML='<div class="mast"><h1>Your Gallery</h1><p id="hallCount"></p></div><div id="wall" tabindex="0" aria-label="Your drawings"></div><div id="hallNav"><button class="pill" id="hallPrev" aria-label="Scroll left">←</button><button class="pill" id="hallNext" aria-label="Scroll right">→</button></div>'
+$('world').after(hall)
+let hallBack,hallHome
+const wire='<svg class="wire" viewBox="0 0 140 56" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 55L69 6L134 55"/><circle cx="69" cy="6" r="4" fill="currentColor"/></svg>'
+const day=t=>{const d=new Date(t);return (d.getMonth()+1)+'/'+d.getDate()+'/'+String(d.getFullYear()).slice(2)}
+function hang(){
+ try{pics=Array.from(new Set([...pics,...JSON.parse(localStorage.art||'[]')]))}catch{}
+ $('hallCount').textContent=pics.length?pics.length+' drawing'+(pics.length===1?'':'s')+' on the wall':'Save a drawing in Free Draw to hang it here!'
+ const slots=[...pics];while(slots.length<4||slots.length%2)slots.push(null)
+ const wall=$('wall');wall.innerHTML='<div class="pillar"></div>'
+ for(let i=0;i<slots.length;i+=2){
+  const bay=document.createElement('div');bay.className='bay'
+  for(const url of slots.slice(i,i+2)){
+   const b=document.createElement('button');b.className='frame'
+   if(url){
+    const im=new Image();im.src=url;im.alt='Your drawing'+(artDate(url)?' from '+day(artDate(url)):'')
+    b.innerHTML=wire;b.append(im)
+    if(artDate(url))b.insertAdjacentHTML('beforeend','<span class="date">'+day(artDate(url))+'</span>')
+    b.onclick=()=>{modal('Your drawing','<img alt="Saved drawing" class="big">',[['Draw on a copy',()=>{leaveHall();fresh(url)}],['Back',()=>pop.close()]]);content.querySelector('img').src=url}
+   }else{
+    b.classList.add('empty');b.innerHTML=wire+'<span>Your next masterpiece</span>'
+    b.onclick=()=>{leaveHall();$('draw').onclick()}
+   }
+   bay.append(b)
+  }
+  wall.append(bay);wall.insertAdjacentHTML('beforeend','<div class="pillar"></div>')
+ }
+}
+function leaveHall(){
+ hall.hidden=true;document.body.classList.remove('viewing')
+ if(hallBack){document.body.classList.add('hub');$('world').hidden=false;$('home').hidden=true}
+ else $('studio').hidden=false
+ $('home').onclick=hallHome
+}
+const slide=d=>{const w=$('wall'),b=w.querySelector('.bay');w.scrollBy({left:d*(b?b.offsetWidth+60:300),behavior:'smooth'})}
+$('hallPrev').onclick=()=>slide(-1);$('hallNext').onclick=()=>slide(1)
+$('wall').addEventListener('keydown',e=>{if(e.key==='ArrowRight')slide(1);if(e.key==='ArrowLeft')slide(-1)})
 $('gallery').onclick=()=>{
- flushStudio()
- modal('My gallery',pics.length?'<div id="grid"></div>':'<p>Save a drawing in Free Draw to hang it here!</p>',pics.length?[]:[['Free Draw',()=>draw(current)]])
- pics.forEach((url,i)=>{let b=document.createElement('button'),im=new Image();im.src=url;im.alt='Drawing '+(pics.length-i);b.append(im);$('grid').append(b);b.onclick=()=>{modal('Your drawing','<img alt="Saved drawing">',[['Draw on a copy',()=>fresh(url)],['Back',()=> $('gallery').onclick()]]);content.querySelector('img').src=url}})
+ flushStudio();pop.close()
+ if(!hall.hidden)return
+ hallHome=$('home').onclick;hallBack=!$('world').hidden
+ $('world').hidden=$('studio').hidden=true;$('home').hidden=false
+ document.body.classList.remove('hub');document.body.classList.add('viewing')
+ $('home').onclick=leaveHall;hang();hall.hidden=false;scrollTo(0,0)
 }
 for(const [id,title,desc] of [
  ['collab','Collab','Draw on one page with a group of 2 to 4. Sell your team’s art for 100 tokens per artist!'],

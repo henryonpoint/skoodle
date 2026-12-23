@@ -54,3 +54,15 @@ h2{margin:8px 0;font:42px/1.15 Sketch}
 @media(min-aspect-ratio:1001/1000) and (max-width:1240px){.hub header .pill span{display:none}}
 @media(max-height:540px) and (orientation:landscape){.pin{top:75%}#draw{top:90%}}
 @media(max-aspect-ratio:1/1){#war{top:77%}.hub header{height:clamp(48px,7dvh,76px)}.pin{font-size:clamp(24px,4dvh,42px)}#draw{top:87%}#credit{bottom:0}.hub header .pill,.hub header #coins{background:#fffdf8ed;border-radius:30px}}
+/* Player name and avatar (game/player.js) */
+#me{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 5px;margin-right:8px;max-width:40vw}
+#me span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+body:not(.hub) #me{display:none}
+.nameField{display:grid;gap:6px;font-weight:800;text-align:left;max-width:320px;margin:8px auto 0}
+.nameField input{font:inherit;font-size:20px;padding:8px 12px;border:2px solid #1a191a;border-radius:8px 6px 9px 7px;background:#fff}
+.hint{font-size:14px;margin:6px 0 12px}
+#facePick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:340px;margin:0 auto 16px}
+#facePick button{display:grid;justify-items:center;gap:2px;padding:8px 4px;background:var(--paper,#fffefa);border:1.5px solid #191919;border-radius:8px 5px 9px 6px;box-shadow:1px 2px;cursor:pointer;font:inherit}
+#facePick button[aria-pressed=true]{background:#ffdc63;box-shadow:2px 3px}
+#facePick small{font-size:13px}
+@media(max-width:640px){#me span{display:none}#me{padding:3px 5px}}

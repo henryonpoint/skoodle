@@ -1,0 +1,19 @@
+/* Your Gallery: a hall of columns with framed drawings, from Max's sketch */
+.viewing header .s-title,.viewing #gallery,.viewing #shop{display:none}
+.viewing header{position:sticky;top:0;background:#fffefaf5;z-index:5}
+#hall{text-align:center;padding:0 3vw 30px}
+#wall{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:3vh auto 0;max-width:1320px;padding:46px 10px 30px;background:linear-gradient(transparent 88%,#e9dfcc 88%,#e9dfcc 89%,transparent 89%)}
+#wall:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+.pillar{flex:none;width:44px;margin:0 2px;position:relative;border:3px solid #1a191a;border-radius:3px;background:repeating-linear-gradient(90deg,#fffdfa 0 9px,#f1ead9 9px 11px);box-shadow:3px 0 #1a191a}
+.pillar::before,.pillar::after{content:'';position:absolute;left:-11px;right:-11px;height:20px;background:#fffdfa;border:3px solid #1a191a;border-radius:4px}
+.pillar::before{top:-14px}.pillar::after{bottom:-14px}
+.bay{flex:none;width:min(74vw,340px);display:flex;flex-direction:column;justify-content:space-around;gap:70px;padding:40px 26px 20px;scroll-snap-align:center}
+#hall .frame{display:block;width:100%;cursor:pointer;color:#1a191a;font:inherit}
+#hall .frame img{display:block;width:100%;aspect-ratio:7/5;object-fit:contain;background:#fff;border:1px solid #272420}
+#hall .bay .frame:nth-child(2){rotate:1.8deg}
+#hall .frame .date{position:absolute;top:-12px;right:-12px;background:#ffdf65;border:2px solid #1a191a;padding:1px 8px;font-size:14px;rotate:8deg}
+#hall .frame.empty span{display:grid;place-items:center;aspect-ratio:7/5;border:2px dashed #b5ad9e;color:#8f877a;font:clamp(20px,2vw,28px)/1.1 Sketch;padding:10px}
+#hallNav{display:flex;justify-content:center;gap:14px;margin-top:14px}
+#hallNav .pill{min-width:56px;font-size:22px}
+#content img.big{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;border:2px solid #1a191a;background:#fff}
+@media(max-width:640px){.bay{gap:54px;padding:34px 16px 16px}.pillar{width:30px}}

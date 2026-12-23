@@ -58,3 +58,22 @@ body:not(.hub) .s-title .s-save{min-height:40px;font-size:14px}
 @media(min-width:701px) and (max-width:980px){body:not(.hub) header{padding-inline:12px;gap:8px}}
 #studio .s-paper{touch-action:none}
 @media(max-height:360px){#studio .s-tools,#studio .s-history{gap:2px}#studio .s-tools .s-button,#studio .s-tools .s-history .s-button{min-height:28px;padding:1px}}
+/* Computer rivals drawing live, from Max's Speed sketch */
+body.racing{--rivals:66px}
+body:not(.racing) #rivals{display:none}
+#rivals{height:var(--rivals);box-sizing:border-box;display:flex;justify-content:center;gap:14px;padding:4px 10px 6px}
+.rival{display:flex;align-items:center;gap:8px;background:var(--paper);border:1.5px solid #191919;border-radius:8px 5px 9px 6px;box-shadow:1px 2px;padding:3px 6px 3px 8px;min-width:0}
+.rival .bot{width:32px;height:32px;flex:none}
+.rinfo{display:grid;line-height:1.1;font-size:14px;min-width:0}
+.rinfo b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rscore{font-size:13px;background:linear-gradient(transparent 55%,#ffdc63 55%);width:max-content}
+.rpage{width:50px;height:50px;flex:none;background:#fff;border:1.5px solid #191919;border-radius:4px;padding:3px;box-sizing:border-box}
+#clock{display:inline-flex;align-items:center;gap:8px}
+#clock::before{content:'';width:26px;height:26px;border-radius:50%;border:2px solid #171718;background:conic-gradient(#ffdc63 calc(var(--p,1)*360deg),#fffefa 0)}
+#clock.urgent::before{background:conic-gradient(#f76065 calc(var(--p,1)*360deg),#fffefa 0)}
+#peek{position:fixed;left:max(16px,2vw);bottom:max(18px,4vh);z-index:20;width:170px;background:#fffefa;border:2px solid #171718;border-radius:9px 6px 10px 7px;box-shadow:3px 4px #171718;padding:10px;text-align:center;rotate:-2deg;animation:peekIn .25s ease-out}
+#peek svg{display:block;width:100%;height:auto;color:#254bfa}
+#peek span{display:block;font:22px/1.1 Sketch;margin-top:4px}
+@keyframes peekIn{from{transform:translateY(20px);opacity:0}}
+@media(max-width:640px){body.racing{--rivals:56px}.rival{gap:5px;padding:2px 5px}.rival .bot{width:24px;height:24px}.rpage{width:40px;height:40px}.rinfo{font-size:12px}#peek{width:120px}}
+@media(max-height:540px){body.racing{--rivals:0px}#rivals{display:none}}
