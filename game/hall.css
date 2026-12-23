@@ -17,3 +17,7 @@
 #hallNav .pill{min-width:56px;font-size:22px}
 #content img.big{display:block;max-width:100%;max-height:60vh;margin:0 auto 10px;border:2px solid #1a191a;background:#fff}
 @media(max-width:640px){.bay{gap:54px;padding:34px 16px 16px}.pillar{width:30px}}
+/* Frames bought in the Shop */
+#hall[data-frame=gold] .frame:not(.empty){border:10px solid #e0b43a;outline:2px solid #8a6516;box-shadow:inset 0 0 0 2px #fff3b0,5px 6px #1a191a}
+#hall[data-frame=neon] .frame:not(.empty){border:6px solid #ff2ea6;box-shadow:0 0 16px #ff2ea6,0 0 30px #00d5ff}
+#hall[data-frame=wood] .frame:not(.empty){border:10px solid #9b6436;border-image:repeating-linear-gradient(45deg,#a86d3c 0 8px,#8c5629 8px 12px) 10;outline:2px solid #5a3519;box-shadow:5px 6px #1a191a}

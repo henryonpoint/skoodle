@@ -132,7 +132,7 @@ function finish(){
  exit()
  let saved=true
  if(won){saved=wallet.earn(prize);beep('save')}else beep()
- const board=standings.map((entry,i)=>'<div class="rank '+(entry.name==='You'?'mine':'')+'"><span>'+(1+standings.findIndex(e=>e.score===entry.score))+'</span><b>'+(entry.name==='You'&&window.player?avatarSVG(player.face,22)+' '+esc(player.name):entry.name)+'</b><span>'+entry.score+(entry.score===1?' pt':' pts')+'</span></div>').join('')
+ const board=standings.map((entry,i)=>'<div class="rank '+(entry.name==='You'?'mine':'')+'"><span>'+(1+standings.findIndex(e=>e.score===entry.score))+'</span><b>'+(entry.name==='You'&&window.player?myAvatar(22)+' '+esc(player.name):entry.name)+'</b><span>'+entry.score+(entry.score===1?' pt':' pts')+'</span></div>').join('')
  const label=won?'+'+prize+' tokens'+(saved?'':' this visit'):'Try another round!'
  modal(tie?'Tied for first!':won?'You won!':'Time’s up!', '<p class="reward">'+label+'</p>'+board+'<p>'+submissions.length+' drawing'+(submissions.length===1?'':'s')+' in '+format(seconds)+'</p><div id="reel"></div>',[['Play again',begin],['Home',()=>pop.close()]])
  submissions.sort((a,b)=>b.match-a.match)

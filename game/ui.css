@@ -19,17 +19,6 @@ header .pill svg *{fill:none}
 #sound,.round{padding:0;width:46px}
 .hub header{position:absolute;top:env(safe-area-inset-top);width:100%;pointer-events:none}
 header>*{pointer-events:auto}
-#world{position:relative;height:100dvh;overflow:hidden;background:#fffefa}
-#map{position:absolute;inset:0;background:url(world.png) center/100% 100% no-repeat}
-.pin,#draw,#credit{position:absolute;translate:-50% -50%}
-.pin{left:var(--x);top:69%;background:none;border:0;box-shadow:none;font:clamp(30px,3.2vw,64px)/1 Sketch;padding:0 .45em;rotate:var(--r,0deg)}
-.pin:before{content:"";position:absolute;inset:-28vh -5vw 0}
-.pin:after{content:"";position:absolute;bottom:2%;left:4%;height:39%;width:94%;z-index:-1;opacity:.63;background:var(--bg);clip-path:polygon(2% 17%,88% 4%,100% 10%,96% 40%,100% 70%,91% 66%,97% 83%,2% 100%,6% 74%,0 89%,3% 37%,0 30%);transition:height .15s}
-.pin:hover:after{height:75%}
-#draw{left:50%;top:85%;font:clamp(25px,2.5vw,45px)/1 Sketch;min-height:1.95em;background:var(--blue);color:white;rotate:-1deg;padding:0 1em;box-shadow:3px 4px var(--line)}
-#draw svg{width:1em;height:1em}
-#draw svg *{fill:none}
-#credit{bottom:1%;left:50%;font:clamp(18px,1.6vw,28px) Sketch;white-space:nowrap;rotate:-2deg}
 dialog{color:inherit;border:2px solid;border-radius:9px 14px 8px 12px;background:var(--paper);box-shadow:4px 6px;width:min(430px,92vw);padding:28px;text-align:center;max-height:85dvh}
 dialog::backdrop{background:#15151965;backdrop-filter:blur(3px)}
 h2{margin:8px 0;font:42px/1.15 Sketch}
@@ -39,21 +28,16 @@ h2{margin:8px 0;font:42px/1.15 Sketch}
 #grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:12px;margin-top:18px}
 #grid button{border:none;padding:0;background:none}
 #toast{position:fixed;bottom:16px;left:50%;translate:-50%;z-index:5;border-radius:6px;padding:10px 22px;background:#171718;color:white;text-align:center;pointer-events:none;width:max-content;max-width:95%}
-@media(max-width:700px),(max-height:530px){header{height:68px;gap:5px;padding:0 10px}header .pill,#coins{min-height:42px;padding:0 6px;font-size:16px;gap:4px}#sound{width:42px;padding:0}#credit{font-size:18px}}
+@media(max-width:700px),(max-height:530px){header{height:68px;gap:5px;padding:0 10px}header .pill,#coins{min-height:42px;padding:0 6px;font-size:16px;gap:4px}#sound{width:42px;padding:0}}
 @media(max-width:520px){body:not(.hub) header .pill span{display:none}header .pill{min-width:42px}}
 @media(max-width:360px){header .pill span{display:none}}
-@media(max-aspect-ratio:1/1){#map{background-image:url(mobile.png)}.pin{top:50%;left:var(--m);font-size:clamp(28px,6vw,42px)}.pin:before{top:-18vh}#war{top:76%}#draw{top:88%;font-size:clamp(26px,5vw,36px)}}
-@media(max-height:530px) and (orientation:landscape){.hub header{height:48px}header .pill span,#credit{display:none}.pin{min-height:32px;font-size:24px}#draw{font-size:21px;top:87%}}
+@media(max-height:530px) and (orientation:landscape){.hub header{height:48px}header .pill span{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 @media(min-aspect-ratio:1001/1000){
- .pin{top:74.5%}#collab{left:17%}#speed{left:48%}#war{left:78%}
- .pin:before{inset:-40vh -7vw 0}
- #draw{top:87%}#credit{bottom:0;translate:-50% -20%}
  .hub header{height:clamp(54px,8vh,86px);padding:0 2.3vw}
 }
 @media(min-aspect-ratio:1001/1000) and (max-width:1240px){.hub header .pill span{display:none}}
-@media(max-height:540px) and (orientation:landscape){.pin{top:75%}#draw{top:90%}}
-@media(max-aspect-ratio:1/1){#war{top:77%}.hub header{height:clamp(48px,7dvh,76px)}.pin{font-size:clamp(24px,4dvh,42px)}#draw{top:87%}#credit{bottom:0}.hub header .pill,.hub header #coins{background:#fffdf8ed;border-radius:30px}}
+@media(max-aspect-ratio:1/1){.hub header{height:clamp(48px,7dvh,76px)}.hub header .pill,.hub header #coins{background:#fffdf8ed;border-radius:30px}}
 /* Player name and avatar (game/player.js) */
 #me{display:inline-flex;align-items:center;gap:6px;padding:3px 12px 3px 5px;margin-right:8px;max-width:40vw}
 #me span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}

@@ -11,7 +11,7 @@ body.racing{--prompt:78px}
 #prompts button[aria-pressed=true],#times button[aria-pressed=true]{background:#ffdc63;box-shadow:2px 3px}
 #prompts #done{background:var(--blue);color:white;font:30px Sketch;padding:0 30px;box-shadow:2px 3px #171718}
 #content:has(.raceArt) h2{margin:0}
-.raceArt{width:144px;height:126px;margin:4px auto;background:url(world.png) 48% 43% / 356% auto no-repeat;mix-blend-mode:multiply;clip-path:polygon(0 0,100% 0,100% 84%,83% 100%,0 100%)}
+.raceArt{width:144px;height:126px;margin:4px auto;background:url(home/speed.webp) center/contain no-repeat}
 .rules,#times{display:flex;justify-content:center;gap:12px}
 .rules span{font-size:16px;padding:2px 4px;background:linear-gradient(transparent 55%,#a0c5ff 55%)}
 .rules span+span{background:linear-gradient(transparent 55%,#ffda64 55%)}

@@ -16,7 +16,7 @@ stage.id='warZone';stage.hidden=true
 stage.innerHTML=`<div id="warTop"><div id="warLog" aria-live="polite"></div><strong id="warClock"></strong></div>
 <div id="warBars" aria-label="Tiles owned"></div>
 <div id="warField"><canvas id="warCanvas" width="${W}" height="${H}" aria-label="War island. Use the arrow keys or WASD, or hold the screen where you want to run."></canvas></div>
-<div id="warPad"><span>Arrow keys or WASD to run. On a phone, hold where you want to go.</span><button class="pill" id="warShoot" hidden>Shoot</button></div>`
+<div id="warPad"><span>Arrow keys or WASD to run. On a phone, hold where you want to go.</span><button class="pill" id="warShoot" hidden>Shoot</button><button class="pill" id="warBomb" hidden>Splat bomb</button></div>`
 $('world').after(stage)
 const canvas=$('warCanvas'),ctx=canvas.getContext('2d')
 
@@ -66,11 +66,15 @@ function sketchLayer(tiles){
 // ---------- round ----------
 $('war').onclick=()=>{
  const gun=wallet.owns?.('Paintball gun')
- modal('War','<div class="warArt" aria-hidden="true"></div><p>Run across the island to paint tiles your colour. Run over other tiles to steal them back. Most tiles when time runs out wins!</p><p class="warGear">'+(gun?'Paintball gun ready. Press Space or tap Shoot.':'Get a paintball gun in the Shop to splat tiles from far away.')+'</p><div id="warTimes"><button value="60">1 min</button><button value="120">2 min</button></div><p id="warPrize"></p>',
+ modal('War','<div class="warArt" aria-hidden="true"></div><p>Run across the island to paint tiles your colour. Run over other tiles to steal them back. Most tiles when time runs out wins!</p><p class="warGear">'+(gearLine()||'Get gear in the Shop: a paintball gun, speed sneakers, a paint roller or a splat bomb.')+'</p><div id="warTimes"><button value="60">1 min</button><button value="120">2 min</button></div><p id="warPrize"></p>',
  [['Start war',begin],...(window.SKOODLE_ROOM_SERVER?[['Play with friends',friends]]:[]),...(gun?[]:[['Visit Shop',()=>{pop.close();$('shop').onclick()}]])])
  const pick=t=>{seconds=t;for(const b of $('warTimes').children)b.setAttribute('aria-pressed',+b.value===t);$('warPrize').textContent='First place earns '+prizes[t]+' tokens'}
  for(const b of $('warTimes').children)b.onclick=()=>pick(+b.value)
  pick(seconds)
+}
+function gearLine(){
+ const g=[['Paintball gun','paintball gun (Space)'],['Speed sneakers','speed sneakers'],['Paint roller','paint roller'],['Splat bomb','splat bomb (B)']].filter(([n])=>wallet.owns?.(n)).map(x=>x[1])
+ return g.length?'Your gear: '+g.join(', ')+'.':''
 }
 function begin(round){
  const online=round&&round.seed!==undefined?round:null
@@ -78,7 +82,7 @@ function begin(round){
  if(online)seconds=online.seconds
  const {tiles,grid}=island(online?.seed)
  const spots=[[.22,.3],[.78,.3],[.22,.72],[.78,.72]]
- game={tiles,grid,layer:sketchLayer(tiles),start:performance.now(),last:performance.now(),balls:[],splats:[],keys:new Set(),aim:null,gun:Boolean(wallet.owns?.('Paintball gun')),leader:-1}
+ game={tiles,grid,layer:sketchLayer(tiles),start:performance.now(),last:performance.now(),balls:[],splats:[],keys:new Set(),aim:null,gun:Boolean(wallet.owns?.('Paintball gun')),shoes:Boolean(wallet.owns?.('Speed sneakers')),roller:Boolean(wallet.owns?.('Paint roller')),bombs:wallet.owns?.('Splat bomb')?1:0,leader:-1}
  // Online: you are always player 0 here; colours and start spots follow each seat.
  const lineup=online?[online.players.find(p=>p.seat===online.seat),...online.players.filter(p=>p.seat!==online.seat)]:names.map((name,i)=>({seat:i,name}))
  game.net=online;game.bySeat=new Map();game.pending=[];game.sentAt=0
@@ -94,6 +98,7 @@ function begin(round){
  document.body.className='warring'
  $('world').hidden=true;$('studio').hidden=true;stage.hidden=false;$('home').hidden=false
  $('warShoot').hidden=!game.gun
+ $('warBomb').hidden=!game.bombs
  $('home').onclick=leavePrompt
  $('warLog').innerHTML=''
  const hue=['Blue','Orange','Purple','Green']
@@ -120,6 +125,7 @@ addEventListener('keydown',e=>{
  if(!game||pop.open)return
  if(keymap[e.code]){game.keys.add(e.code);e.preventDefault()}
  if(e.code==='Space'){e.preventDefault();shoot(game.players[0])}
+ if(e.code==='KeyB')bomb()
 })
 addEventListener('keyup',e=>game?.keys.delete(e.code))
 addEventListener('blur',()=>game?.keys.clear())
@@ -128,6 +134,16 @@ canvas.addEventListener('pointerdown',e=>{if(!game)return;e.preventDefault();can
 canvas.addEventListener('pointermove',e=>{if(game?.aim)game.aim=point(e)})
 for(const t of ['pointerup','pointercancel'])canvas.addEventListener(t,()=>{if(game)game.aim=null})
 $('warShoot').onclick=()=>game&&shoot(game.players[0])
+$('warBomb').onclick=()=>bomb()
+// Splat bomb from the Shop: one giant splat around you per round.
+function bomb(){
+ if(!game||!game.bombs||game.net&&performance.now()<game.start)return
+ game.bombs--;$('warBomb').hidden=true
+ const me=game.players[0]
+ splat({x:me.x,y:me.y,owner:0,reach:118})
+ log('SPLAT! '+(window.player?.name||'You')+' dropped a bomb!')
+ beep('save')
+}
 
 function shoot(p){
  if(!game||!game.gun&&!p.bot||p.cool>0)return
@@ -139,8 +155,8 @@ function shoot(p){
 }
 function splat(b){
  // Online, a splat only paints for the player who fired it; the room shares it.
- if(!b.remote)for(const t of game.tiles)if((t.x-b.x)**2+(t.y-b.y)**2<48*48){if(game.net&&t.owner!==b.owner)game.pending.push(t.k);t.owner=b.owner}
- game.splats.push({x:b.x,y:b.y,owner:b.owner,life:.5})
+ if(!b.remote)for(const t of game.tiles)if((t.x-b.x)**2+(t.y-b.y)**2<(b.reach||48)**2){if(game.net&&t.owner!==b.owner)game.pending.push(t.k);t.owner=b.owner}
+ game.splats.push({x:b.x,y:b.y,owner:b.owner,life:.5,big:(b.reach||48)/48})
  if(b.owner===0)beep()
 }
 
@@ -175,7 +191,7 @@ function update(dt){
  let vx=0,vy=0
  for(const k of game.keys){vx+=keymap[k][0];vy+=keymap[k][1]}
  if(game.aim&&Math.hypot(game.aim.x-me.x,game.aim.y-me.y)>8){vx=game.aim.x-me.x;vy=game.aim.y-me.y}
- move(me,vx,vy,dt,175)
+ move(me,vx,vy,dt,game.shoes?228:175)
  for(const p of game.players){
   if(p.remote){
    // Ease other players toward where the room last saw them.
@@ -190,6 +206,14 @@ function update(dt){
    if(t.owner===0&&p.bot&&Math.random()<.02)log(p.name+' is stealing your tiles!')
    if(game.net)game.pending.push(t.k)
    t.owner=p.i;if(!p.bot)beep('draw')
+  }
+  // Paint roller from the Shop: also paints the tiles touching yours.
+  if(game.roller&&p.i===0&&t&&t!==p.rolled){
+   p.rolled=t
+   for(let r=t.r-1;r<=t.r+1;r++)for(let c=t.c-1;c<=t.c+1;c++){
+    const n=game.grid[r]?.[c]
+    if(n&&n.owner!==0&&(n.x-t.x)**2+(n.y-t.y)**2<(DX*1.1)**2){if(game.net)game.pending.push(n.k);n.owner=0}
+   }
   }
  }
  for(const b of game.balls){const step=520*dt;b.x+=b.dx*step;b.y+=b.dy*step;b.left-=step;if(b.left<=0||!tileAt(b.x,b.y)){b.done=true;splat(b)}}
@@ -214,7 +238,7 @@ function draw(now){
  ctx.drawImage(game.layer,0,0)
  for(const s of game.splats){
   ctx.fillStyle=colors[s.owner];ctx.globalAlpha=s.life*1.6
-  for(let k=0;k<7;k++){const a=k*.9+s.x,d=(1-s.life)*80+10;ctx.beginPath();ctx.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,5,0,7);ctx.fill()}
+  for(let k=0;k<7;k++){const a=k*.9+s.x,d=((1-s.life)*80+10)*(s.big||1);ctx.beginPath();ctx.arc(s.x+Math.cos(a)*d,s.y+Math.sin(a)*d,5*(s.big||1),0,7);ctx.fill()}
  }
  ctx.globalAlpha=1
  for(const b of game.balls){ctx.fillStyle=colors[b.owner];ctx.strokeStyle='#171718';ctx.lineWidth=2;ctx.beginPath();ctx.arc(b.x,b.y,7,0,7);ctx.fill();ctx.stroke()}

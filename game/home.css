@@ -1,0 +1,96 @@
+/* Home screen: Max's art as live layers you can poke, tilt and doodle around */
+#world{position:relative;height:100dvh;overflow:hidden;user-select:none;-webkit-user-select:none}
+#map{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + clamp(50px,7.5vh,84px)) 2vw 0}
+#doodle{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;z-index:0}
+#decor img{position:absolute;left:var(--x);top:var(--y);width:var(--w);height:auto;pointer-events:none;translate:calc(var(--px,0)*var(--d)*1px) calc(var(--py,0)*var(--d)*1px);transition:translate .4s ease-out}
+#decor .corner{top:auto;bottom:0}
+#decor .left{left:0}
+#decor .right{left:auto;right:0}
+
+#logo{margin:0;position:relative;z-index:1;width:min(60vw,800px,calc((100dvh - 120px)*1.05));cursor:pointer;animation:drop .7s cubic-bezier(.3,1.5,.5,1) both;translate:calc(var(--px,0)*-6px) calc(var(--py,0)*-4px);transition:translate .4s ease-out}
+#logo img{display:block;width:100%;height:auto;transform-origin:50% 70%}
+#logo:hover img{animation:wiggle .5s ease-in-out}
+#logo.jelly img{animation:jelly .65s ease-out}
+
+#modes{position:relative;z-index:1;flex:1;min-height:0;width:100%;max-width:1500px;display:flex;justify-content:center;align-items:center;gap:1.5vw;pointer-events:none}
+.mode{pointer-events:auto;flex:1;max-width:31vw;display:flex;flex-direction:column;align-items:center;animation:pop .6s calc(.15s + var(--i)*.12s) cubic-bezier(.3,1.6,.5,1) both}
+.art{position:relative;display:block;width:100%;cursor:pointer;perspective:800px;animation:bob 5s calc(var(--i)*-1.7s) ease-in-out infinite}
+.art img{position:relative;display:block;width:100%;max-height:calc(100dvh - 380px);object-fit:contain;transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg));transition:transform .25s ease-out,filter .25s}
+.burst{position:absolute;left:4%;top:0;width:92%;height:100%;fill:var(--bg);opacity:0;transform:scale(.3) rotate(-25deg);transition:transform .45s cubic-bezier(.3,1.7,.5,1),opacity .3s}
+.mode:hover .burst,.mode:focus-within .burst{opacity:.55;transform:scale(1) rotate(0)}
+.mode:hover .art img,.mode:focus-within .art img{transform:rotateX(var(--ry,0deg)) rotateY(var(--rx,0deg)) translateY(-8px) scale(1.06);filter:drop-shadow(5px 9px 0 #17171822)}
+.art:active img{transform:scale(.96)!important;transition-duration:.08s}
+.pin{position:relative;background:none;border:0;box-shadow:none;font:clamp(30px,3.1vw,60px)/1 Sketch;padding:0 .45em;rotate:var(--r,0deg);margin-top:-.6vh}
+.pin:after{content:"";position:absolute;bottom:2%;left:4%;height:39%;width:94%;z-index:-1;opacity:.63;background:var(--bg);clip-path:polygon(2% 17%,88% 4%,100% 10%,96% 40%,100% 70%,91% 66%,97% 83%,2% 100%,6% 74%,0 89%,3% 37%,0 30%);transition:height .15s}
+.mode:hover .pin:after{height:75%}
+.mode small{font-size:clamp(13px,1vw,17px);font-weight:700;margin-top:4px;opacity:0;translate:0 -6px;transition:opacity .25s,translate .25s}
+.mode:hover small,.mode:focus-within small{opacity:1;translate:0}
+
+#homeBar{position:relative;z-index:1;display:flex;gap:clamp(10px,1.6vw,24px);align-items:center;justify-content:center;flex-wrap:wrap;margin:.6vh 0 calc(4.6vh + 20px);pointer-events:none;animation:pop .6s .55s cubic-bezier(.3,1.6,.5,1) both}
+#homeBar>*{pointer-events:auto}
+#draw{font:clamp(24px,2.3vw,40px)/1 Sketch;min-height:1.9em;background:var(--blue);color:white;rotate:-1deg;padding:0 1em;box-shadow:3px 4px var(--line)}
+#draw svg{width:1em;height:1em}
+#draw svg *{fill:none}
+#daily{min-height:calc(clamp(24px,2.3vw,40px)*1.9);background:#fff1a6;rotate:1.5deg;padding:5px 16px 5px 6px;gap:10px;text-align:left;box-shadow:3px 4px var(--line)}
+#daily .thumb{width:48px;height:48px;flex:none;background:#fff;border:2px solid;border-radius:5px 8px 6px 7px;padding:4px}
+#daily .thumb svg{width:100%;height:100%}
+#daily .txt{display:flex;flex-direction:column;line-height:1.1}
+#daily b{font:clamp(20px,1.6vw,26px)/1 Sketch}
+#daily span{font-size:14px;font-weight:700}
+#daily .streak{color:#d4461c}
+#daily.done{background:#d9f5d0}
+#credit{position:absolute;bottom:3px;left:50%;translate:-50%;font:clamp(18px,1.5vw,26px) Sketch;white-space:nowrap;rotate:-2deg;z-index:1;pointer-events:none}
+#hint{position:absolute;left:calc(50% + clamp(140px,16vw,300px));bottom:1.2vh;font:clamp(17px,1.4vw,24px) Sketch;color:#8f887b;rotate:-4deg;pointer-events:none;z-index:1;transition:opacity .6s}
+#hint.gone{opacity:0}
+
+#plane{position:absolute;top:0;left:0;z-index:2;border:0;background:none;padding:6px;width:clamp(84px,9vw,150px);min-height:0;animation:fly 19s 3s linear infinite both;cursor:pointer}
+#plane img{display:block;width:100%;height:auto}
+#plane:hover img{scale:1.12}
+#plane.caught{animation:caught 1.1s ease-in forwards}
+
+@keyframes drop{from{opacity:0;transform:translateY(-50px) rotate(-5deg) scale(.88)}}
+@keyframes pop{from{opacity:0;transform:translateY(24px) scale(.85)}}
+@keyframes bob{0%,100%{translate:0 0}50%{translate:0 -9px}}
+@keyframes wiggle{25%{rotate:-1.5deg}75%{rotate:1.5deg}}
+@keyframes jelly{25%{transform:scale(1.09,.88)}45%{transform:scale(.94,1.07)}65%{transform:scale(1.03,.97)}85%{transform:scale(.99,1.01)}}
+@keyframes fly{0%{transform:translate(-22vw,30vh) rotate(-6deg)}30%{transform:translate(28vw,17vh) rotate(-10deg)}45%{transform:translate(52vw,22vh) rotate(8deg)}62%{transform:translate(78vw,12vh) rotate(-12deg)}80%,100%{transform:translate(125vw,4vh) rotate(-14deg)}}
+@keyframes caught{0%{transform:var(--at) rotate(0)}40%{transform:var(--at) scale(1.4) rotate(200deg)}100%{transform:var(--at) scale(0) rotate(540deg);opacity:0}}
+
+/* phones and tall screens: two up, War below */
+@media(max-aspect-ratio:1/1){
+ #map{padding-top:calc(env(safe-area-inset-top) + clamp(52px,8dvh,80px))}
+ #logo{width:min(94vw,640px);margin-top:1dvh}
+ #modes{display:grid;grid-template-columns:1fr 1fr;align-content:center;gap:1dvh 3vw}
+ .mode{max-width:none;width:100%}
+ .mode:nth-child(3){grid-column:1/-1;width:62%;justify-self:center}
+ .art img{max-height:21dvh}
+ .pin{font-size:clamp(26px,4dvh,42px)}
+ .mode small{opacity:1;translate:0;font-size:13px}
+ #homeBar{margin-bottom:calc(3.5dvh + 22px)}
+ #hint{display:none}
+ #decor .left{width:36vw}#decor .right{width:26vw}
+}
+@media(hover:none){.mode small{opacity:1;translate:0}}
+@media(max-height:560px) and (orientation:landscape){
+ #logo{width:min(44vw,calc((100dvh - 80px)*1.4))}
+ .art img{max-height:calc(100dvh - 250px)}
+ .mode small,#hint,#credit{display:none}
+ .pin{font-size:26px}
+ #homeBar{margin-bottom:8px}
+ #draw{font-size:22px}#daily .thumb{width:36px;height:36px}#daily span{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){#logo,.mode,.art,#homeBar,#plane{animation:none!important}#plane{display:none}}
+
+/* Daily doodle bar in the studio */
+body.daily{--prompt:76px}
+body.daily #shop,body.daily #gallery,body.daily [data-action=save]{display:none}
+#dailyBar{display:none;align-items:center;gap:12px;max-width:760px;margin:0 auto;padding:8px 10px;height:var(--prompt)}
+body.daily #dailyBar{display:flex}
+#dailyBar .thumb{width:58px;height:58px;flex:none;background:#fff;border:2px solid;border-radius:6px;padding:4px;cursor:zoom-in;transition:transform .2s;transform-origin:0 0;position:relative;z-index:4}
+#dailyBar .thumb.big{transform:scale(3.2);cursor:zoom-out;box-shadow:2px 2px}
+#dailyBar .thumb svg{width:100%;height:100%}
+#dailyBar .who{flex:1;line-height:1.1}
+#dailyBar small{display:block;font-size:14px;font-weight:700;color:#7a6d55}
+#dailyBar strong{font:clamp(24px,2.4vw,34px)/1 Sketch}
+#dailyCheck{background:var(--blue);color:white;font:26px Sketch;padding:0 22px}
+@media(max-width:540px){#dailyBar .thumb{width:46px;height:46px}#dailyBar .thumb.big{transform:scale(2.8)}#dailyCheck{font-size:22px;padding:0 14px}}

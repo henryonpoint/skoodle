@@ -13,7 +13,7 @@ body.warring #shop,body.warring #gallery{display:none}
 #warCanvas{display:block;width:100%;height:auto;aspect-ratio:1000/640;touch-action:none;cursor:crosshair;background:radial-gradient(ellipse 48% 48% at 50% 50%,#fffefa 88%,#fff3d1 96%,#cfe9ff 100%)}
 #warPad{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;font-size:15px}
 #warShoot{background:#8a4fd8;color:#fff;font:26px Sketch;padding:0 34px;box-shadow:2px 3px var(--line)}
-.warArt{width:150px;height:126px;margin:4px auto;background:url(world.png) 86% 43% / 356% auto no-repeat;mix-blend-mode:multiply}
+.warArt{width:150px;height:126px;margin:4px auto;background:url(home/war.webp) center/contain no-repeat}
 .warGear{font-size:16px;background:linear-gradient(transparent 55%,#d9c2ff 55%);display:inline-block;padding:0 4px}
 #warTimes{display:flex;justify-content:center;gap:12px;margin-top:18px}
 #warTimes button{flex:1;min-height:44px;font-size:16px;background:var(--paper);border:1.5px solid #191919;border-radius:7px 5px 9px 6px;box-shadow:1px 2px}
